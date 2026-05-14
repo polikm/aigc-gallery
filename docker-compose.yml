@@ -1,0 +1,17 @@
+version: '3.8'
+
+services:
+  aigc-gallery:
+    build: .
+    container_name: aigc-gallery
+    ports:
+      - "3456:3456"
+      - "3457:3457"
+    volumes:
+      - ./data:/app/data
+      - ./public/uploads:/app/public/uploads
+    environment:
+      - NODE_ENV=production
+      - PORT=3457
+      - JWT_SECRET=your-secret-key-change-me
+    restart: unless-stopped

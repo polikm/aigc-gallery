@@ -1,0 +1,1538 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>学员AIGC作品档案馆 | Student AIGC Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Noto+Serif+SC:wght@400;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ========================================
+   CSS Variables - Theme System
+======================================== */
+:root {
+  --bg-primary: #F7F5F0;
+  --bg-secondary: #FFFFFF;
+  --bg-tertiary: #EFEDE8;
+  --text-primary: #1A1A1A;
+  --text-secondary: #6B6B6B;
+  --text-tertiary: #9A9A9A;
+  --accent: #C45C26;
+  --accent-hover: #A84D1F;
+  --accent-light: rgba(196, 92, 38, 0.08);
+  --border: #E5E2DC;
+  --border-light: #F0EEEA;
+  --card-bg: #FFFFFF;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.02);
+  --card-shadow-hover: 0 8px 24px rgba(0,0,0,0.08);
+  --overlay: rgba(247,245,240,0.96);
+  --danger: #B5423F;
+  --success: #4A7C59;
+  --warning: #C4902C;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --font-serif: 'Noto Serif SC', Georgia, serif;
+  --font-sans: 'Noto Sans SC', 'Inter', -apple-system, sans-serif;
+  --font-mono: 'JetBrains Mono', 'SF Mono', monospace;
+  --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-primary: #1A1A1A;
+  --bg-secondary: #242424;
+  --bg-tertiary: #2A2A2A;
+  --text-primary: #E8E6E1;
+  --text-secondary: #9A9A9A;
+  --text-tertiary: #6B6B6B;
+  --accent: #E07A45;
+  --accent-hover: #F0905A;
+  --accent-light: rgba(224, 122, 69, 0.12);
+  --border: #3A3A3A;
+  --border-light: #333333;
+  --card-bg: #2A2A2A;
+  --card-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  --card-shadow-hover: 0 8px 24px rgba(0,0,0,0.4);
+  --overlay: rgba(26,26,26,0.96);
+  --danger: #D85C59;
+  --success: #6BA87A;
+  --warning: #D4A84A;
+}
+
+/* ========================================
+   Reset & Base
+======================================== */
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  transition: background 0.3s ease, color 0.3s ease;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* ========================================
+   Layout Utilities
+======================================== */
+.container { max-width: 1400px; margin: 0 auto; padding: 0 24px; }
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-between { justify-content: space-between; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-4 { gap: 16px; }
+.hidden { display: none !important; }
+
+/* ========================================
+   Navigation
+======================================== */
+.navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+  background: rgba(var(--bg-primary), 0.85);
+  backdrop-filter: blur(20px) saturate(1.8);
+  -webkit-backdrop-filter: blur(20px) saturate(1.8);
+  border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+}
+.navbar-inner {
+  max-width: 1400px; margin: 0 auto; padding: 0 24px;
+  height: 64px; display: flex; align-items: center; justify-content: space-between;
+}
+.logo {
+  font-family: var(--font-serif);
+  font-size: 1.25rem; font-weight: 700; color: var(--text-primary);
+  text-decoration: none; letter-spacing: -0.02em;
+  display: flex; align-items: center; gap: 10px;
+}
+.logo-icon {
+  width: 32px; height: 32px; border: 2px solid var(--accent);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 14px; color: var(--accent); border-radius: var(--radius-sm);
+}
+.nav-links { display: flex; align-items: center; gap: 8px; }
+.nav-link {
+  padding: 8px 16px; border-radius: var(--radius-sm);
+  color: var(--text-secondary); text-decoration: none; font-size: 0.875rem;
+  font-weight: 500; transition: var(--transition); cursor: pointer; border: none; background: none;
+}
+.nav-link:hover, .nav-link.active { color: var(--accent); background: var(--accent-light); }
+
+/* Theme Toggle */
+.theme-toggle {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-secondary);
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: var(--transition); margin-left: 8px;
+}
+.theme-toggle:hover { border-color: var(--accent); color: var(--accent); transform: rotate(15deg); }
+
+/* ========================================
+   Buttons
+======================================== */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px 20px; border-radius: var(--radius-sm); font-size: 0.875rem;
+  font-weight: 500; cursor: pointer; transition: var(--transition); border: none;
+  font-family: var(--font-sans);
+}
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-hover); transform: translateY(-1px); }
+.btn-secondary { background: var(--bg-secondary); color: var(--text-primary); border: 1px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-ghost { background: transparent; color: var(--text-secondary); }
+.btn-ghost:hover { color: var(--accent); background: var(--accent-light); }
+.btn-sm { padding: 6px 12px; font-size: 0.8125rem; }
+.btn-danger { background: var(--danger); color: #fff; }
+.btn-success { background: var(--success); color: #fff; }
+
+/* ========================================
+   Hero Section
+======================================== */
+.hero {
+  padding: 120px 0 60px; text-align: center;
+  border-bottom: 1px solid var(--border);
+}
+.hero h1 {
+  font-family: var(--font-serif); font-size: clamp(2rem, 5vw, 3.5rem);
+  font-weight: 700; line-height: 1.2; margin-bottom: 16px; letter-spacing: -0.03em;
+}
+.hero p {
+  font-size: 1.125rem; color: var(--text-secondary); max-width: 600px;
+  margin: 0 auto 32px; font-weight: 300;
+}
+.hero-stats {
+  display: flex; justify-content: center; gap: 48px; margin-top: 40px;
+}
+.stat-item { text-align: center; }
+.stat-num {
+  font-family: var(--font-mono); font-size: 2rem; font-weight: 600;
+  color: var(--accent); line-height: 1;
+}
+.stat-label { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.1em; }
+
+/* ========================================
+   Filter Bar
+======================================== */
+.filter-bar {
+  padding: 24px 0; border-bottom: 1px solid var(--border);
+  background: var(--bg-primary); position: sticky; top: 64px; z-index: 50;
+}
+.filter-inner { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.filter-group { display: flex; align-items: center; gap: 8px; }
+.filter-label { font-size: 0.8125rem; color: var(--text-tertiary); font-weight: 500; }
+.filter-select {
+  padding: 8px 14px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-primary); font-size: 0.875rem;
+  cursor: pointer; transition: var(--transition); font-family: var(--font-sans);
+}
+.filter-select:focus { outline: none; border-color: var(--accent); }
+.filter-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+.pill {
+  padding: 6px 14px; border-radius: 100px; border: 1px solid var(--border);
+  background: var(--bg-secondary); color: var(--text-secondary); font-size: 0.8125rem;
+  cursor: pointer; transition: var(--transition); font-family: var(--font-sans);
+}
+.pill:hover { border-color: var(--accent); color: var(--accent); }
+.pill.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* ========================================
+   Gallery Grid (Masonry-like)
+======================================== */
+.gallery-section { padding: 40px 0 80px; }
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 24px;
+}
+@media (max-width: 1200px) { .gallery-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 768px) { .gallery-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; } }
+@media (max-width: 480px) { .gallery-grid { grid-template-columns: 1fr; } }
+
+/* Work Card */
+.work-card {
+  background: var(--card-bg);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: var(--card-shadow);
+  transition: var(--transition);
+  cursor: pointer;
+  position: relative;
+}
+.work-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--card-shadow-hover);
+  border-color: var(--accent);
+}
+.work-card .media-wrap {
+  position: relative; overflow: hidden; background: var(--bg-tertiary);
+  aspect-ratio: 4/3;
+}
+.work-card .media-wrap img, .work-card .media-wrap svg {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.work-card:hover .media-wrap img, .work-card:hover .media-wrap svg {
+  transform: scale(1.05);
+}
+.work-card .play-badge {
+  position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+  width: 48px; height: 48px; background: rgba(0,0,0,0.6);
+  backdrop-filter: blur(4px); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center;
+  color: #fff; font-size: 18px; pointer-events: none;
+  border: 2px solid rgba(255,255,255,0.3);
+}
+.work-card .card-body { padding: 16px; }
+.work-card .work-title {
+  font-family: var(--font-serif); font-size: 1rem; font-weight: 600;
+  margin-bottom: 6px; line-height: 1.4;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.work-card .work-meta {
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 0.8125rem; color: var(--text-tertiary);
+}
+.work-card .work-author { color: var(--text-secondary); font-weight: 500; }
+.work-card .work-date { font-family: var(--font-mono); font-size: 0.75rem; }
+.work-card .batch-tag {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  background: var(--accent-light); color: var(--accent);
+  font-size: 0.6875rem; font-weight: 600; margin-top: 8px;
+}
+
+/* ========================================
+   Lightbox / Modal
+======================================== */
+.lightbox {
+  position: fixed; inset: 0; z-index: 200;
+  background: var(--overlay);
+  backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease;
+}
+.lightbox.active { opacity: 1; pointer-events: all; }
+.lightbox-inner {
+  display: flex; width: 90vw; height: 85vh; max-width: 1200px;
+  background: var(--bg-secondary); border-radius: var(--radius-lg);
+  overflow: hidden; border: 1px solid var(--border);
+  box-shadow: 0 24px 48px rgba(0,0,0,0.15);
+  transform: scale(0.95); transition: transform 0.3s ease;
+}
+.lightbox.active .lightbox-inner { transform: scale(1); }
+.lightbox-media {
+  flex: 1.2; background: #000; display: flex; align-items: center; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.lightbox-media img, .lightbox-media svg {
+  max-width: 100%; max-height: 100%; object-fit: contain;
+}
+.lightbox-info {
+  flex: 0.8; padding: 40px; display: flex; flex-direction: column;
+  overflow-y: auto; border-left: 1px solid var(--border);
+}
+.lightbox-close {
+  position: absolute; top: 20px; right: 20px; z-index: 10;
+  width: 40px; height: 40px; border-radius: 50%;
+  background: rgba(0,0,0,0.5); color: #fff; border: none;
+  cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center;
+  transition: var(--transition);
+}
+.lightbox-close:hover { background: rgba(0,0,0,0.8); transform: rotate(90deg); }
+.lightbox-nav {
+  position: absolute; top: 50%; transform: translateY(-50%);
+  width: 48px; height: 48px; border-radius: 50%;
+  background: rgba(0,0,0,0.4); color: #fff; border: none;
+  cursor: pointer; font-size: 20px; display: flex; align-items: center; justify-content: center;
+  transition: var(--transition); backdrop-filter: blur(4px);
+}
+.lightbox-nav:hover { background: rgba(0,0,0,0.7); }
+.lightbox-nav.prev { left: 20px; }
+.lightbox-nav.next { right: 20px; }
+
+.info-title { font-family: var(--font-serif); font-size: 1.75rem; font-weight: 700; margin-bottom: 8px; }
+.info-meta { color: var(--text-secondary); font-size: 0.9375rem; margin-bottom: 24px; }
+.info-divider { height: 1px; background: var(--border); margin: 24px 0; }
+.info-section { margin-bottom: 20px; }
+.info-section h4 {
+  font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.15em;
+  color: var(--text-tertiary); margin-bottom: 8px; font-weight: 600;
+}
+.info-section p { color: var(--text-secondary); font-size: 0.9375rem; line-height: 1.7; }
+.info-tags { display: flex; gap: 8px; flex-wrap: wrap; }
+.info-tag {
+  padding: 4px 12px; border-radius: 4px; background: var(--bg-tertiary);
+  color: var(--text-secondary); font-size: 0.8125rem; border: 1px solid var(--border);
+}
+
+@media (max-width: 900px) {
+  .lightbox-inner { flex-direction: column; height: 90vh; width: 95vw; }
+  .lightbox-info { border-left: none; border-top: 1px solid var(--border); padding: 24px; }
+  .lightbox-nav { display: none; }
+}
+
+/* ========================================
+   Admin Login Page
+======================================== */
+.login-page {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-primary); padding: 24px;
+}
+.login-box {
+  width: 100%; max-width: 420px; background: var(--bg-secondary);
+  border: 1px solid var(--border); border-radius: var(--radius-lg);
+  padding: 48px; box-shadow: var(--card-shadow);
+}
+.login-logo { text-align: center; margin-bottom: 32px; }
+.login-logo h2 { font-family: var(--font-serif); font-size: 1.5rem; margin-top: 12px; }
+.login-logo p { color: var(--text-tertiary); font-size: 0.875rem; margin-top: 4px; }
+.form-group { margin-bottom: 20px; }
+.form-label { display: block; font-size: 0.8125rem; font-weight: 500; margin-bottom: 6px; color: var(--text-secondary); }
+.form-input {
+  width: 100%; padding: 12px 14px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--bg-primary);
+  color: var(--text-primary); font-size: 0.9375rem; font-family: var(--font-sans);
+  transition: var(--transition);
+}
+.form-input:focus { outline: none; border-color: var(--accent); background: var(--bg-secondary); }
+.login-btn { width: 100%; padding: 12px; margin-top: 8px; }
+
+/* ========================================
+   Admin Layout
+======================================== */
+.admin-layout { display: flex; min-height: 100vh; }
+.admin-sidebar {
+  width: 260px; background: var(--bg-secondary); border-right: 1px solid var(--border);
+  display: flex; flex-direction: column; position: fixed; height: 100vh; z-index: 90;
+}
+.sidebar-header { padding: 24px; border-bottom: 1px solid var(--border); }
+.sidebar-header h3 { font-family: var(--font-serif); font-size: 1.125rem; }
+.sidebar-header p { font-size: 0.75rem; color: var(--text-tertiary); margin-top: 2px; }
+.sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+.sidebar-item {
+  display: flex; align-items: center; gap: 12px; padding: 10px 14px;
+  border-radius: var(--radius-sm); color: var(--text-secondary); cursor: pointer;
+  transition: var(--transition); margin-bottom: 4px; font-size: 0.875rem; border: none; background: none; width: 100%;
+}
+.sidebar-item:hover { background: var(--accent-light); color: var(--accent); }
+.sidebar-item.active { background: var(--accent-light); color: var(--accent); font-weight: 500; }
+.sidebar-footer { padding: 16px; border-top: 1px solid var(--border); }
+.admin-main { flex: 1; margin-left: 260px; min-height: 100vh; }
+.admin-header {
+  height: 64px; border-bottom: 1px solid var(--border); background: var(--bg-secondary);
+  display: flex; align-items: center; justify-content: space-between; padding: 0 32px;
+  position: sticky; top: 0; z-index: 80;
+}
+.admin-content { padding: 32px; max-width: 1200px; }
+
+/* ========================================
+   Dashboard Stats
+======================================== */
+.stats-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-bottom: 32px;
+}
+@media (max-width: 900px) { .stats-grid { grid-template-columns: repeat(2, 1fr); } }
+.stat-card {
+  background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md);
+  padding: 24px; transition: var(--transition);
+}
+.stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+.stat-card h4 { font-size: 0.75rem; color: var(--text-tertiary); text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 8px; }
+.stat-card .value { font-family: var(--font-mono); font-size: 2rem; font-weight: 600; color: var(--text-primary); }
+.stat-card .change { font-size: 0.8125rem; color: var(--success); margin-top: 4px; }
+
+/* ========================================
+   Data Table
+======================================== */
+.data-table-wrap {
+  background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-md);
+  overflow: hidden;
+}
+.data-table { width: 100%; border-collapse: collapse; }
+.data-table th {
+  text-align: left; padding: 14px 20px; font-size: 0.6875rem;
+  text-transform: uppercase; letter-spacing: 0.1em; color: var(--text-tertiary);
+  font-weight: 600; border-bottom: 1px solid var(--border); background: var(--bg-primary);
+}
+.data-table td { padding: 14px 20px; border-bottom: 1px solid var(--border-light); font-size: 0.875rem; color: var(--text-secondary); vertical-align: middle; }
+.data-table tr:hover td { background: var(--accent-light); }
+.data-table tr:last-child td { border-bottom: none; }
+.table-thumb {
+  width: 48px; height: 48px; border-radius: var(--radius-sm); object-fit: cover;
+  border: 1px solid var(--border); background: var(--bg-tertiary);
+}
+.table-actions { display: flex; gap: 6px; }
+.table-actions button { padding: 4px 10px; font-size: 0.75rem; }
+
+/* ========================================
+   Upload Zone
+======================================== */
+.upload-zone {
+  border: 2px dashed var(--border); border-radius: var(--radius-lg);
+  padding: 48px 24px; text-align: center; background: var(--bg-primary);
+  transition: var(--transition); cursor: pointer; margin-bottom: 24px;
+}
+.upload-zone:hover, .upload-zone.dragover { border-color: var(--accent); background: var(--accent-light); }
+.upload-zone-icon { font-size: 2.5rem; margin-bottom: 12px; color: var(--text-tertiary); }
+.upload-zone h4 { font-size: 1rem; margin-bottom: 6px; color: var(--text-primary); }
+.upload-zone p { font-size: 0.875rem; color: var(--text-tertiary); }
+
+/* ========================================
+   Modal
+======================================== */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 300; background: rgba(0,0,0,0.5);
+  backdrop-filter: blur(4px); display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
+}
+.modal-overlay.active { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--bg-secondary); border: 1px solid var(--border); border-radius: var(--radius-lg);
+  width: 90%; max-width: 560px; max-height: 90vh; overflow-y: auto;
+  box-shadow: 0 24px 48px rgba(0,0,0,0.15); transform: translateY(10px); transition: transform 0.2s ease;
+}
+.modal-overlay.active .modal-box { transform: translateY(0); }
+.modal-header { padding: 20px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+.modal-header h3 { font-family: var(--font-serif); font-size: 1.125rem; }
+.modal-body { padding: 24px; }
+.modal-footer { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 10px; }
+
+/* ========================================
+   Toast
+======================================== */
+.toast-container { position: fixed; top: 80px; right: 24px; z-index: 400; display: flex; flex-direction: column; gap: 10px; }
+.toast {
+  padding: 14px 20px; border-radius: var(--radius-md); background: var(--bg-secondary);
+  border: 1px solid var(--border); box-shadow: var(--card-shadow-hover);
+  display: flex; align-items: center; gap: 10px; font-size: 0.875rem;
+  animation: slideIn 0.3s ease; min-width: 280px;
+}
+.toast.success { border-left: 3px solid var(--success); }
+.toast.error { border-left: 3px solid var(--danger); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+/* ========================================
+   Empty State
+======================================== */
+.empty-state { text-align: center; padding: 80px 24px; color: var(--text-tertiary); }
+.empty-state-icon { font-size: 3rem; margin-bottom: 16px; opacity: 0.5; }
+
+/* ========================================
+   Footer
+======================================== */
+.site-footer {
+  border-top: 1px solid var(--border); padding: 40px 0; text-align: center;
+  color: var(--text-tertiary); font-size: 0.8125rem;
+}
+
+/* ========================================
+   Scrollbar
+======================================== */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-tertiary); }
+
+/* ========================================
+   Animations
+======================================== */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.animate-fade-up { animation: fadeUp 0.6s ease forwards; }
+</style>
+</head>
+<body>
+
+<!-- Toast Container -->
+<div class="toast-container" id="toastContainer"></div>
+
+<!-- ==================== FRONTEND ==================== -->
+<div id="frontend">
+  <!-- Navbar -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <a class="logo" onclick="app.goHome()">
+        <div class="logo-icon">作</div>
+        <span>学员AIGC作品档案馆</span>
+      </a>
+      <div class="nav-links">
+        <button class="nav-link active" onclick="app.goHome()">作品展厅</button>
+        <button class="nav-link" onclick="app.showBatches()">班期归档</button>
+        <button class="nav-link" onclick="app.showAdminLogin()">管理员入口</button>
+        <button class="theme-toggle" onclick="app.toggleTheme()" title="切换主题">
+          <span id="themeIcon">☀️</span>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero" id="heroSection">
+    <div class="container">
+      <h1>数字创作的成长印记</h1>
+      <p>记录每一位学员与AI协作的创作旅程，从第一张生成图到完整视频作品，见证想象力的数字化蜕变。</p>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="stat-num" id="statTotal">0</div><div class="stat-label">收录作品</div></div>
+        <div class="stat-item"><div class="stat-num" id="statAuthors">0</div><div class="stat-label">学员作者</div></div>
+        <div class="stat-item"><div class="stat-num" id="statBatches">0</div><div class="stat-label">班期</div></div>
+        <div class="stat-item"><div class="stat-num" id="statVideos">0</div><div class="stat-label">视频作品</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="container">
+      <div class="filter-inner">
+        <div class="filter-group">
+          <span class="filter-label">班期</span>
+          <select class="filter-select" id="batchFilter" onchange="app.filterWorks()">
+            <option value="">全部班期</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <span class="filter-label">类型</span>
+          <div class="filter-pills">
+            <button class="pill active" data-type="" onclick="app.setTypeFilter(this, '')">全部</button>
+            <button class="pill" data-type="image" onclick="app.setTypeFilter(this, 'image')">图片</button>
+            <button class="pill" data-type="video" onclick="app.setTypeFilter(this, 'video')">视频</button>
+          </div>
+        </div>
+        <div style="margin-left:auto; font-size:0.8125rem; color:var(--text-tertiary);" id="resultCount"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Gallery -->
+  <section class="gallery-section">
+    <div class="container">
+      <div class="gallery-grid" id="galleryGrid"></div>
+      <div class="empty-state hidden" id="emptyState">
+        <div class="empty-state-icon">🎨</div>
+        <p>暂无符合条件的作品</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p> 学员AIGC作品档案馆 · 国家超算广州中心教育合作基地</p>
+    </div>
+  </footer>
+</div>
+
+<!-- ==================== LIGHTBOX ==================== -->
+<div class="lightbox" id="lightbox" onclick="app.closeLightbox(event)">
+  <button class="lightbox-close" onclick="app.closeLightbox()">✕</button>
+  <button class="lightbox-nav prev" onclick="app.prevWork(event)">‹</button>
+  <button class="lightbox-nav next" onclick="app.nextWork(event)">›</button>
+  <div class="lightbox-inner" onclick="event.stopPropagation()">
+    <div class="lightbox-media" id="lightboxMedia"></div>
+    <div class="lightbox-info">
+      <h2 class="info-title" id="lbTitle"></h2>
+      <div class="info-meta" id="lbMeta"></div>
+      <div class="info-divider"></div>
+      <div class="info-section">
+        <h4>创作说明</h4>
+        <p id="lbDesc"></p>
+      </div>
+      <div class="info-section">
+        <h4>使用工具</h4>
+        <div class="info-tags" id="lbTools"></div>
+      </div>
+      <div class="info-section">
+        <h4>作品信息</h4>
+        <p id="lbInfo"></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADMIN LOGIN ==================== -->
+<div id="adminLogin" class="hidden">
+  <div class="login-page">
+    <div class="login-box">
+      <div class="login-logo">
+        <div class="logo-icon" style="width:48px;height:48px;font-size:20px;margin:0 auto;">管</div>
+        <h2>管理后台</h2>
+        <p>学员AIGC作品档案馆</p>
+      </div>
+      <div class="form-group">
+        <label class="form-label">账号</label>
+        <input type="text" class="form-input" id="loginUser" placeholder="请输入管理员账号" value="admin">
+      </div>
+      <div class="form-group">
+        <label class="form-label">密码</label>
+        <input type="password" class="form-input" id="loginPass" placeholder="请输入密码" value="123456">
+      </div>
+      <button class="btn btn-primary login-btn" onclick="app.doLogin()">登录</button>
+      <button class="btn btn-ghost" style="width:100%;margin-top:12px;" onclick="app.goHome()">← 返回前台</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== ADMIN DASHBOARD ==================== -->
+<div id="adminPanel" class="hidden">
+  <div class="admin-layout">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+      <div class="sidebar-header">
+        <h3>管理后台</h3>
+        <p>学员AIGC作品档案馆</p>
+      </div>
+      <nav class="sidebar-nav">
+        <button class="sidebar-item active" onclick="app.adminNav('dashboard')">
+          <span>📊</span> 概览仪表盘
+        </button>
+        <button class="sidebar-item" onclick="app.adminNav('works')">
+          <span>🖼️</span> 作品管理
+        </button>
+        <button class="sidebar-item" onclick="app.adminNav('batches')">
+          <span>🏷️</span> 班期管理
+        </button>
+        <button class="sidebar-item" onclick="app.adminNav('authors')">
+          <span>👤</span> 学员管理
+        </button>
+        <button class="sidebar-item" onclick="app.adminNav('settings')">
+          <span>⚙️</span> 系统设置
+        </button>
+      </nav>
+      <div class="sidebar-footer">
+        <button class="btn btn-secondary" style="width:100%;" onclick="app.logout()">退出登录</button>
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <main class="admin-main">
+      <header class="admin-header">
+        <h3 id="adminPageTitle">仪表盘</h3>
+        <div class="flex items-center gap-3">
+          <span style="font-size:0.875rem;color:var(--text-secondary);">管理员</span>
+          <div style="width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-size:0.75rem;font-weight:600;">AD</div>
+        </div>
+      </header>
+
+      <div class="admin-content">
+        <!-- Dashboard -->
+        <div id="pageDashboard">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <h4>作品总数</h4>
+              <div class="value" id="dashTotal">0</div>
+              <div class="change">↑ 本期新增 12 件</div>
+            </div>
+            <div class="stat-card">
+              <h4>学员人数</h4>
+              <div class="value" id="dashAuthors">0</div>
+              <div class="change">↑ 新增 3 人</div>
+            </div>
+            <div class="stat-card">
+              <h4>班期数量</h4>
+              <div class="value" id="dashBatches">0</div>
+              <div class="change">— 持平</div>
+            </div>
+            <div class="stat-card">
+              <h4>视频占比</h4>
+              <div class="value" id="dashVideoRatio">0%</div>
+              <div class="change">↑ 增长 5%</div>
+            </div>
+          </div>
+          <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:32px;">
+            <h3 style="font-family:var(--font-serif);margin-bottom:16px;">最近上传</h3>
+            <div id="dashRecent"></div>
+          </div>
+        </div>
+
+        <!-- Works Management -->
+        <div id="pageWorks" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <h3 style="font-family:var(--font-serif);">作品管理</h3>
+            <button class="btn btn-primary" onclick="app.openWorkModal()">+ 添加作品</button>
+          </div>
+          <div class="upload-zone" id="uploadZone"
+               ondragover="app.handleDragOver(event)" ondragleave="app.handleDragLeave(event)" ondrop="app.handleDrop(event)"
+               onclick="document.getElementById('fileInput').click()">
+            <div class="upload-zone-icon">☁️</div>
+            <h4>拖拽文件到此处批量上传</h4>
+            <p>支持 JPG、PNG、WebP、MP4 格式，单次最多上传 50 个文件</p>
+            <input type="file" id="fileInput" multiple accept="image/*,video/*" style="display:none" onchange="app.handleFiles(this.files)">
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width:60px">缩略图</th>
+                  <th>作品名称</th>
+                  <th>作者</th>
+                  <th>班期</th>
+                  <th>类型</th>
+                  <th>日期</th>
+                  <th style="width:120px">操作</th>
+                </tr>
+              </thead>
+              <tbody id="worksTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Batches -->
+        <div id="pageBatches" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <h3 style="font-family:var(--font-serif);">班期管理</h3>
+            <button class="btn btn-primary" onclick="app.openBatchModal()">+ 新建班期</button>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>班期名称</th><th>时间</th><th>作品数</th><th>学员数</th><th>操作</th></tr>
+              </thead>
+              <tbody id="batchesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Authors -->
+        <div id="pageAuthors" class="hidden">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;">
+            <h3 style="font-family:var(--font-serif);">学员管理</h3>
+            <button class="btn btn-primary" onclick="app.openAuthorModal()">+ 添加学员</button>
+          </div>
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr><th>姓名</th><th>班期</th><th>作品数</th><th>操作</th></tr>
+              </thead>
+              <tbody id="authorsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Settings -->
+        <div id="pageSettings" class="hidden">
+          <h3 style="font-family:var(--font-serif);margin-bottom:24px;">系统设置</h3>
+          <div style="background:var(--bg-secondary);border:1px solid var(--border);border-radius:var(--radius-md);padding:24px;max-width:600px;">
+            <div class="form-group">
+              <label class="form-label">网站标题</label>
+              <input type="text" class="form-input" id="settingTitle" value="学员AIGC作品档案馆">
+            </div>
+            <div class="form-group">
+              <label class="form-label">默认主题</label>
+              <select class="filter-select" id="settingTheme" style="width:100%;">
+                <option value="light">浅色模式</option>
+                <option value="dark">深色模式</option>
+                <option value="auto">跟随系统</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">每页显示作品数</label>
+              <input type="number" class="form-input" value="24" min="12" max="48">
+            </div>
+            <button class="btn btn-primary" onclick="app.saveSettings()">保存设置</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ==================== MODALS ==================== -->
+<!-- Work Modal -->
+<div class="modal-overlay" id="workModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="workModalTitle">添加作品</h3>
+      <button class="btn btn-ghost btn-sm" onclick="app.closeModal('workModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">作品名称 *</label>
+        <input type="text" class="form-input" id="wmTitle" placeholder="输入作品名称">
+      </div>
+      <div class="form-group">
+        <label class="form-label">作者 *</label>
+        <select class="filter-select" id="wmAuthor" style="width:100%;"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">所属班期 *</label>
+        <select class="filter-select" id="wmBatch" style="width:100%;"></select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">作品类型</label>
+        <select class="filter-select" id="wmType" style="width:100%;">
+          <option value="image">图片</option>
+          <option value="video">视频</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">创作日期</label>
+        <input type="date" class="form-input" id="wmDate">
+      </div>
+      <div class="form-group">
+        <label class="form-label">创作说明</label>
+        <textarea class="form-input" id="wmDesc" rows="3" placeholder="描述创作思路..."></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">使用工具（逗号分隔）</label>
+        <input type="text" class="form-input" id="wmTools" placeholder="Midjourney, Runway, Stable Diffusion">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="app.closeModal('workModal')">取消</button>
+      <button class="btn btn-primary" onclick="app.saveWork()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Batch Modal -->
+<div class="modal-overlay" id="batchModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 id="batchModalTitle">新建班期</h3>
+      <button class="btn btn-ghost btn-sm" onclick="app.closeModal('batchModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">班期名称 *</label>
+        <input type="text" class="form-input" id="bmName" placeholder="如：2026暑期AI绘画营">
+      </div>
+      <div class="form-group">
+        <label class="form-label">开始日期</label>
+        <input type="date" class="form-input" id="bmStart">
+      </div>
+      <div class="form-group">
+        <label class="form-label">结束日期</label>
+        <input type="date" class="form-input" id="bmEnd">
+      </div>
+      <div class="form-group">
+        <label class="form-label">班期描述</label>
+        <textarea class="form-input" id="bmDesc" rows="2"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="app.closeModal('batchModal')">取消</button>
+      <button class="btn btn-primary" onclick="app.saveBatch()">保存</button>
+    </div>
+  </div>
+</div>
+
+<!-- Author Modal -->
+<div class="modal-overlay" id="authorModal">
+  <div class="modal-box" style="max-width:420px;">
+    <div class="modal-header">
+      <h3 id="authorModalTitle">添加学员</h3>
+      <button class="btn btn-ghost btn-sm" onclick="app.closeModal('authorModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">姓名 *</label>
+        <input type="text" class="form-input" id="amName" placeholder="学员姓名">
+      </div>
+      <div class="form-group">
+        <label class="form-label">所属班期</label>
+        <select class="filter-select" id="amBatch" style="width:100%;"></select>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="app.closeModal('authorModal')">取消</button>
+      <button class="btn btn-primary" onclick="app.saveAuthor()">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ========================================
+   SVG Art Generator - Procedural AIGC Works
+======================================== */
+const SVGArt = {
+  palettes: [
+    ['#C45C26','#D4855A','#E8B89A','#2D5016','#87A878'], // earth
+    ['#1B4965','#5FA8D3','#BEE9E8','#62B6CB','#CAE9FF'], // ocean (avoiding purple)
+    ['#6B2D5C','#B5838D','#E5989B','#FFB4A2','#FFCDB2'], // warm dusk
+    ['#2C3639','#3F4E4F','#A27B5C','#DCD7C9','#E8E6E1'], // monochrome warm
+    ['#774936','#8A5A44','#C38D70','#D4A373','#E9C46A'], // amber
+    ['#264653','#2A9D8F','#E9C46A','#F4A261','#E76F51'], // terracotta
+    ['#606C38','#283618','#FEFAE0','#DDA15E','#BC6C25'], // olive
+    ['#003049','#D62828','#F77F00','#FCBF49','#EAE2B7'], // bold
+  ],
+
+  hash(str) {
+    let h = 0; for(let i=0;i<str.length;i++) h=((h<<5)-h)+str.charCodeAt(i); return Math.abs(h);
+  },
+
+  rand(seed) {
+    const x = Math.sin(seed++) * 10000;
+    return x - Math.floor(x);
+  },
+
+  generate(id, type='image', w=400, h=300) {
+    const seed = this.hash(id.toString());
+    const p = this.palettes[seed % this.palettes.length];
+    let s = seed;
+    const r = () => this.rand(s++);
+
+    if (type === 'video') {
+      // Video thumbnail style - more cinematic
+      return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:${p[0]}">
+        <defs>
+          <linearGradient id="g${id}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${p[1]}" stop-opacity="0.9"/>
+            <stop offset="100%" stop-color="${p[4]}" stop-opacity="0.3"/>
+          </linearGradient>
+          <filter id="b${id}"><feGaussianBlur stdDeviation="${2+r()*4}"/></filter>
+        </defs>
+        <rect width="${w}" height="${h}" fill="url(#g${id})"/>
+        ${Array.from({length:5},(_,i)=>{
+          const cx=r()*w, cy=r()*h, cr=20+r()*80;
+          return `<circle cx="${cx}" cy="${cy}" r="${cr}" fill="${p[2]}" opacity="${0.1+r()*0.3}" filter="url(#b${id})"/>`;
+        }).join('')}
+        ${Array.from({length:8},(_,i)=>{
+          const x1=r()*w, y1=r()*h, x2=r()*w, y2=r()*h;
+          return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${p[3]}" stroke-width="${0.5+r()*2}" opacity="${0.2+r()*0.4}"/>`;
+        }).join('')}
+        <rect x="${w*0.15}" y="${h*0.2}" width="${w*0.7}" height="${h*0.6}" fill="none" stroke="${p[4]}" stroke-width="2" opacity="0.5" rx="4"/>
+        <text x="${w/2}" y="${h/2+5}" text-anchor="middle" fill="${p[4]}" font-family="monospace" font-size="14" opacity="0.8">VIDEO</text>
+      </svg>`;
+    }
+
+    const style = seed % 5;
+    if (style === 0) {
+      // Abstract geometric
+      const shapes = Array.from({length:12},(_,i)=>{
+        const cx=r()*w, cy=r()*h, size=10+r()*60;
+        const shape = r()>0.5 
+          ? `<circle cx="${cx}" cy="${cy}" r="${size}" fill="${p[i%5]}" opacity="${0.3+r()*0.5}"/>`
+          : `<rect x="${cx-size}" y="${cy-size}" width="${size*2}" height="${size*2}" fill="${p[i%5]}" opacity="${0.3+r()*0.5}" transform="rotate(${r()*360} ${cx} ${cy})"/>`;
+        return shape;
+      }).join('');
+      return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:${p[4]}">${shapes}</svg>`;
+    } else if (style === 1) {
+      // Landscape layers
+      return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg">
+        <rect width="${w}" height="${h}" fill="${p[4]}"/>
+        <circle cx="${w*r()}" cy="${h*0.15}" r="${20+r()*30}" fill="${p[2]}" opacity="0.8"/>
+        ${Array.from({length:5},(_,i)=>{
+          const y = h*0.3 + i*h*0.14;
+          const points = Array.from({length:8},(_,j)=>{
+            const px = j*w/7;
+            const py = y - r()*40*(5-i)/3;
+            return `${px},${py}`;
+          }).join(' ');
+          return `<polygon points="0,${h} ${points} ${w},${h}" fill="${p[i%5]}" opacity="${0.6+i*0.08}"/>`;
+        }).join('')}
+      </svg>`;
+    } else if (style === 2) {
+      // Particle network
+      const nodes = Array.from({length:20},(_,i)=>({x:r()*w,y:r()*h}));
+      const lines = [];
+      for(let i=0;i<nodes.length;i++)for(let j=i+1;j<nodes.length;j++){
+        const d=Math.hypot(nodes[i].x-nodes[j].x,nodes[i].y-nodes[j].y);
+        if(d<120) lines.push([nodes[i],nodes[j],d]);
+      }
+      return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:${p[0]}">
+        ${lines.map(([a,b,d])=>`<line x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}" stroke="${p[3]}" stroke-width="${1-d/120}" opacity="${0.3*(1-d/120)}"/>`).join('')}
+        ${nodes.map(n=>`<circle cx="${n.x}" cy="${n.y}" r="${2+r()*4}" fill="${p[4]}" opacity="0.9"/>`).join('')}
+      </svg>`;
+    } else if (style === 3) {
+      // Fluid curves
+      return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:${p[4]}">
+        <defs><filter id="b${id}"><feGaussianBlur stdDeviation="8"/></filter></defs>
+        ${Array.from({length:6},(_,i)=>{
+          const path = Array.from({length:4},(_,j)=>{
+            const x = j*w/3;
+            const y = h*0.2 + r()*h*0.6 + Math.sin(j+i)*30;
+            return j===0?`M${x},${y}`:`Q${x-w/6},${y+r()*50} ${x},${y}`;
+          }).join(' ');
+          return `<path d="${path}" stroke="none" fill="${p[i%5]}" opacity="0.25" filter="url(#b${id})"/>`;
+        }).join('')}
+        ${Array.from({length:4},(_,i)=>{
+          const path = Array.from({length:5},(_,j)=>{
+            const x = j*w/4;
+            const y = h*0.3 + i*30 + r()*20;
+            return j===0?`M${x},${y}`:`L${x},${y}`;
+          }).join(' ');
+          return `<path d="${path}" stroke="${p[i%5]}" stroke-width="${2+r()*3}" fill="none" opacity="0.6" stroke-linecap="round"/>`;
+        }).join('')}
+      </svg>`;
+    } else {
+      // Typographic/Concept art
+      return `<svg viewBox="0 0 ${w} ${h}" xmlns="http://www.w3.org/2000/svg" style="background:${p[0]}">
+        <rect x="${w*0.08}" y="${h*0.08}" width="${w*0.84}" height="${h*0.84}" fill="none" stroke="${p[3]}" stroke-width="1" opacity="0.4"/>
+        <rect x="${w*0.12}" y="${h*0.12}" width="${w*0.76}" height="${h*0.76}" fill="${p[4]}" opacity="0.3"/>
+        ${Array.from({length:6},(_,i)=>{
+          const y = h*0.25 + i*h*0.1;
+          return `<line x1="${w*0.15}" y1="${y}" x2="${w*0.85}" y2="${y}" stroke="${p[2]}" stroke-width="${1+r()*2}" opacity="0.4"/>`;
+        }).join('')}
+        <circle cx="${w*0.5}" cy="${h*0.45}" r="${30+r()*20}" fill="${p[1]}" opacity="0.6"/>
+        <text x="${w*0.5}" y="${h*0.75}" text-anchor="middle" fill="${p[3]}" font-family="serif" font-size="${16+r()*8}" opacity="0.7" font-style="italic">AIGC</text>
+      </svg>`;
+    }
+  }
+};
+
+/* ========================================
+   Application State & Logic
+======================================== */
+const app = {
+  data: {
+    works: [],
+    batches: [],
+    authors: [],
+    theme: localStorage.getItem('theme') || 'light',
+    currentFilter: { batch: '', type: '' },
+    lightboxIndex: 0,
+    filteredWorks: [],
+    adminPage: 'dashboard',
+    editingWorkId: null,
+    editingBatchId: null,
+    editingAuthorId: null,
+  },
+
+  init() {
+    this.seedData();
+    this.applyTheme();
+    this.renderGallery();
+    this.renderFilters();
+    this.updateStats();
+    this.setupKeyboard();
+  },
+
+  seedData() {
+    const batchNames = ['2026寒假AI绘画营','2026春季AIGC进阶班','2026暑期培优营·AI启蒙','2026暑期培优营·Python创作'];
+    const batchDates = [['2026-01-15','2026-01-22'],['2026-03-01','2026-04-15'],['2026-07-10','2026-07-20'],['2026-07-10','2026-08-15']];
+    this.data.batches = batchNames.map((n,i)=>({id:i+1,name:n,start:batchDates[i][0],end:batchDates[i][1],desc:''}));
+
+    const names = ['陈雨桐','林子轩','王梓涵','李思远','张沐晴','刘宇航','赵子墨','孙艺萌','周浩然','吴诗涵','郑可欣','黄嘉树'];
+    this.data.authors = names.map((n,i)=>({id:i+1,name:n,batchId:(i%4)+1}));
+
+    const titles = [
+      '赛博园林','数字山水','未来城市剪影','梦境重构','机械花园',
+      '光之轨迹','异星地貌','记忆碎片','量子花海','时间褶皱',
+      '神经网络可视化','虚空建筑','情绪色谱','数据瀑布','像素诗人',
+      '算法肖像','生成式风景','AI协奏曲','虚拟博物馆','代码田园',
+      '深度学习之眼','数字敦煌','生成对抗花园','神经网络迷宫','AI印象派'
+    ];
+    const tools = ['Midjourney','Stable Diffusion','DALL·E 3','Runway','ComfyUI','Leonardo.ai'];
+    const descs = [
+      '通过反复调整提示词，探索传统山水与数字媒介的融合边界。',
+      '使用ControlNet精确控制构图，呈现未来主义的建筑想象。',
+      '结合Img2Img技术，将手绘草图转化为完整的数字艺术作品。',
+      '尝试不同采样器对画面质感的影响，最终选择DPM++ 2M Karras。',
+      '以"情绪"为核心关键词，让AI生成对应色彩倾向的抽象画面。'
+    ];
+
+    this.data.works = titles.map((t,i)=>({
+      id: i+1,
+      title: t,
+      authorId: (i%12)+1,
+      batchId: (i%4)+1,
+      type: i%7===0 ? 'video' : 'image',
+      date: `2026-${String((i%12)+1).padStart(2,'0')}-${String((i%28)+1).padStart(2,'0')}`,
+      description: descs[i%5],
+      tools: [tools[i%6], tools[(i+2)%6]],
+      featured: i<3,
+      svg: SVGArt.generate(i+1, i%7===0?'video':'image')
+    }));
+
+    this.data.filteredWorks = [...this.data.works];
+  },
+
+  /* -------- Theme -------- */
+  applyTheme() {
+    document.documentElement.setAttribute('data-theme', this.data.theme);
+    document.getElementById('themeIcon').textContent = this.data.theme==='dark'?'🌙':'☀️';
+  },
+  toggleTheme() {
+    this.data.theme = this.data.theme==='light'?'dark':'light';
+    localStorage.setItem('theme', this.data.theme);
+    this.applyTheme();
+  },
+
+  /* -------- Navigation -------- */
+  goHome() {
+    document.getElementById('frontend').classList.remove('hidden');
+    document.getElementById('adminLogin').classList.add('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+    this.renderGallery();
+  },
+  showAdminLogin() {
+    document.getElementById('frontend').classList.add('hidden');
+    document.getElementById('adminLogin').classList.remove('hidden');
+    document.getElementById('adminPanel').classList.add('hidden');
+  },
+  showBatches() {
+    this.showToast('班期归档页面开发中，可在作品筛选中查看班期', 'success');
+  },
+
+  /* -------- Gallery -------- */
+  renderFilters() {
+    const sel = document.getElementById('batchFilter');
+    sel.innerHTML = '<option value="">全部班期</option>' + 
+      this.data.batches.map(b=>`<option value="${b.id}">${b.name}</option>`).join('');
+  },
+
+  filterWorks() {
+    this.data.currentFilter.batch = document.getElementById('batchFilter').value;
+    const f = this.data.currentFilter;
+    this.data.filteredWorks = this.data.works.filter(w=>{
+      const matchBatch = !f.batch || w.batchId==parseInt(f.batch);
+      const matchType = !f.type || w.type===f.type;
+      return matchBatch && matchType;
+    });
+    this.renderGallery();
+  },
+
+  setTypeFilter(el, type) {
+    document.querySelectorAll('.filter-pills .pill').forEach(p=>p.classList.remove('active'));
+    el.classList.add('active');
+    this.data.currentFilter.type = type;
+    this.filterWorks();
+  },
+
+  renderGallery() {
+    const grid = document.getElementById('galleryGrid');
+    const empty = document.getElementById('emptyState');
+    const count = document.getElementById('resultCount');
+
+    if(this.data.filteredWorks.length===0){
+      grid.classList.add('hidden'); empty.classList.remove('hidden');
+      count.textContent=''; return;
+    }
+    grid.classList.remove('hidden'); empty.classList.add('hidden');
+    count.textContent = `共 ${this.data.filteredWorks.length} 件作品`;
+
+    grid.innerHTML = this.data.filteredWorks.map((w,idx)=>{
+      const author = this.data.authors.find(a=>a.id===w.authorId);
+      const batch = this.data.batches.find(b=>b.id===w.batchId);
+      return `
+        <div class="work-card animate-fade-up" style="animation-delay:${idx*0.05}s" onclick="app.openLightbox(${w.id})">
+          <div class="media-wrap">
+            ${w.svg}
+            ${w.type==='video'?'<div class="play-badge">▶</div>':''}
+          </div>
+          <div class="card-body">
+            <div class="work-title">${w.title}</div>
+            <div class="work-meta">
+              <span class="work-author">${author?author.name:'未知'}</span>
+              <span class="work-date">${w.date}</span>
+            </div>
+            <span class="batch-tag">${batch?batch.name:'未分类'}</span>
+          </div>
+        </div>
+      `;
+    }).join('');
+  },
+
+  updateStats() {
+    document.getElementById('statTotal').textContent = this.data.works.length;
+    document.getElementById('statAuthors').textContent = this.data.authors.length;
+    document.getElementById('statBatches').textContent = this.data.batches.length;
+    document.getElementById('statVideos').textContent = this.data.works.filter(w=>w.type==='video').length;
+  },
+
+  /* -------- Lightbox -------- */
+  openLightbox(workId) {
+    const idx = this.data.filteredWorks.findIndex(w=>w.id===workId);
+    if(idx===-1) return;
+    this.data.lightboxIndex = idx;
+    this.renderLightbox();
+    document.getElementById('lightbox').classList.add('active');
+    document.body.style.overflow = 'hidden';
+  },
+  renderLightbox() {
+    const w = this.data.filteredWorks[this.data.lightboxIndex];
+    const author = this.data.authors.find(a=>a.id===w.authorId);
+    const batch = this.data.batches.find(b=>b.id===w.batchId);
+    document.getElementById('lbTitle').textContent = w.title;
+    document.getElementById('lbMeta').innerHTML = `${author?author.name:'未知'} · ${batch?batch.name:''} · ${w.date}`;
+    document.getElementById('lbDesc').textContent = w.description || '暂无创作说明';
+    document.getElementById('lbTools').innerHTML = (w.tools||[]).map(t=>`<span class="info-tag">${t}</span>`).join('');
+    document.getElementById('lbInfo').innerHTML = `作品编号：#${String(w.id).padStart(3,'0')}<br>作品类型：${w.type==='video'?'视频':'图片'}<br>收录时间：${w.date}`;
+    document.getElementById('lightboxMedia').innerHTML = w.svg.replace('viewBox','style="max-width:100%;max-height:100%" viewBox');
+  },
+  closeLightbox(e) {
+    if(e && e.target!==e.currentTarget) return;
+    document.getElementById('lightbox').classList.remove('active');
+    document.body.style.overflow = '';
+  },
+  prevWork(e) { e.stopPropagation(); this.data.lightboxIndex=(this.data.lightboxIndex-1+this.data.filteredWorks.length)%this.data.filteredWorks.length; this.renderLightbox(); },
+  nextWork(e) { e.stopPropagation(); this.data.lightboxIndex=(this.data.lightboxIndex+1)%this.data.filteredWorks.length; this.renderLightbox(); },
+
+  setupKeyboard() {
+    document.addEventListener('keydown',e=>{
+      if(!document.getElementById('lightbox').classList.contains('active')) return;
+      if(e.key==='Escape') this.closeLightbox();
+      if(e.key==='ArrowLeft') this.prevWork({stopPropagation:()=>{}});
+      if(e.key==='ArrowRight') this.nextWork({stopPropagation:()=>{}});
+    });
+  },
+
+  /* -------- Admin Auth -------- */
+  doLogin() {
+    const u=document.getElementById('loginUser').value;
+    const p=document.getElementById('loginPass').value;
+    if(u==='admin' && p==='123456'){
+      document.getElementById('adminLogin').classList.add('hidden');
+      document.getElementById('adminPanel').classList.remove('hidden');
+      this.adminNav('dashboard');
+      this.showToast('登录成功，欢迎回来','success');
+    } else {
+      this.showToast('账号或密码错误','error');
+    }
+  },
+  logout() {
+    document.getElementById('adminPanel').classList.add('hidden');
+    document.getElementById('frontend').classList.remove('hidden');
+    this.showToast('已退出登录','success');
+  },
+
+  /* -------- Admin Pages -------- */
+  adminNav(page) {
+    this.data.adminPage = page;
+    document.querySelectorAll('.sidebar-item').forEach(el=>el.classList.remove('active'));
+    event.target.closest('.sidebar-item').classList.add('active');
+
+    const titles = {dashboard:'仪表盘',works:'作品管理',batches:'班期管理',authors:'学员管理',settings:'系统设置'};
+    document.getElementById('adminPageTitle').textContent = titles[page];
+
+    ['pageDashboard','pageWorks','pageBatches','pageAuthors','pageSettings'].forEach(id=>{
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById('page'+page.charAt(0).toUpperCase()+page.slice(1)).classList.remove('hidden');
+
+    if(page==='dashboard') this.renderDashboard();
+    if(page==='works') this.renderWorksTable();
+    if(page==='batches') this.renderBatchesTable();
+    if(page==='authors') this.renderAuthorsTable();
+  },
+
+  renderDashboard() {
+    document.getElementById('dashTotal').textContent = this.data.works.length;
+    document.getElementById('dashAuthors').textContent = this.data.authors.length;
+    document.getElementById('dashBatches').textContent = this.data.batches.length;
+    const vr = Math.round(this.data.works.filter(w=>w.type==='video').length/this.data.works.length*100)||0;
+    document.getElementById('dashVideoRatio').textContent = vr+'%';
+
+    const recent = [...this.data.works].reverse().slice(0,5);
+    document.getElementById('dashRecent').innerHTML = recent.map(w=>{
+      const a=this.data.authors.find(x=>x.id===w.authorId);
+      return `<div style="display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-light);">
+        <div style="width:40px;height:40px;border-radius:6px;overflow:hidden;background:var(--bg-tertiary);">${w.svg}</div>
+        <div style="flex:1;"><div style="font-weight:500;font-size:0.9375rem;">${w.title}</div><div style="font-size:0.8125rem;color:var(--text-tertiary);">${a?a.name:'未知'} · ${w.date}</div></div>
+        <span class="batch-tag">${w.type==='video'?'视频':'图片'}</span>
+      </div>`;
+    }).join('');
+  },
+
+  renderWorksTable() {
+    const tbody = document.getElementById('worksTableBody');
+    tbody.innerHTML = this.data.works.map(w=>{
+      const a=this.data.authors.find(x=>x.id===w.authorId);
+      const b=this.data.batches.find(x=>x.id===w.batchId);
+      return `<tr>
+        <td><div style="width:48px;height:48px;border-radius:6px;overflow:hidden;background:var(--bg-tertiary);">${w.svg}</div></td>
+        <td style="font-weight:500;color:var(--text-primary);">${w.title}</td>
+        <td>${a?a.name:'-'}</td>
+        <td>${b?b.name:'-'}</td>
+        <td>${w.type==='video'?'视频':'图片'}</td>
+        <td>${w.date}</td>
+        <td><div class="table-actions">
+          <button class="btn btn-secondary btn-sm" onclick="app.editWork(${w.id})">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="app.deleteWork(${w.id})">删除</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  },
+
+  renderBatchesTable() {
+    const tbody = document.getElementById('batchesTableBody');
+    tbody.innerHTML = this.data.batches.map(b=>{
+      const wc=this.data.works.filter(w=>w.batchId===b.id).length;
+      const ac=this.data.authors.filter(a=>a.batchId===b.id).length;
+      return `<tr>
+        <td style="font-weight:500;">${b.name}</td>
+        <td>${b.start} ~ ${b.end}</td>
+        <td>${wc}</td>
+        <td>${ac}</td>
+        <td><div class="table-actions">
+          <button class="btn btn-secondary btn-sm" onclick="app.editBatch(${b.id})">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="app.deleteBatch(${b.id})">删除</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  },
+
+  renderAuthorsTable() {
+    const tbody = document.getElementById('authorsTableBody');
+    tbody.innerHTML = this.data.authors.map(a=>{
+      const b=this.data.batches.find(x=>x.id===a.batchId);
+      const wc=this.data.works.filter(w=>w.authorId===a.id).length;
+      return `<tr>
+        <td style="font-weight:500;">${a.name}</td>
+        <td>${b?b.name:'-'}</td>
+        <td>${wc}</td>
+        <td><div class="table-actions">
+          <button class="btn btn-secondary btn-sm" onclick="app.editAuthor(${a.id})">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="app.deleteAuthor(${a.id})">删除</button>
+        </div></td>
+      </tr>`;
+    }).join('');
+  },
+
+  /* -------- Upload -------- */
+  handleDragOver(e) { e.preventDefault(); e.currentTarget.classList.add('dragover'); },
+  handleDragLeave(e) { e.currentTarget.classList.remove('dragover'); },
+  handleDrop(e) { e.preventDefault(); e.currentTarget.classList.remove('dragover'); this.handleFiles(e.dataTransfer.files); },
+  handleFiles(files) {
+    if(!files.length) return;
+    let count=0;
+    Array.from(files).forEach((file,i)=>{
+      setTimeout(()=>{
+        const isVideo = file.type.startsWith('video');
+        const newId = Math.max(...this.data.works.map(w=>w.id),0)+1;
+        const newWork = {
+          id: newId,
+          title: file.name.replace(/\.[^/.]+$/,''),
+          authorId: this.data.authors[0].id,
+          batchId: this.data.batches[0].id,
+          type: isVideo?'video':'image',
+          date: new Date().toISOString().split('T')[0],
+          description: '批量上传作品',
+          tools: ['Unknown'],
+          featured: false,
+          svg: SVGArt.generate(newId, isVideo?'video':'image')
+        };
+        this.data.works.unshift(newWork);
+        count++;
+        if(count===files.length){
+          this.showToast(`成功上传 ${count} 个文件`,'success');
+          this.filterWorks(); this.renderWorksTable(); this.renderDashboard(); this.updateStats();
+        }
+      }, i*200);
+    });
+  },
+
+  /* -------- CRUD Works -------- */
+  openWorkModal() {
+    this.editingWorkId = null;
+    document.getElementById('workModalTitle').textContent = '添加作品';
+    document.getElementById('wmTitle').value = '';
+    document.getElementById('wmDesc').value = '';
+    document.getElementById('wmTools').value = '';
+    document.getElementById('wmDate').value = new Date().toISOString().split('T')[0];
+    this.populateSelect('wmAuthor', this.data.authors, 'name');
+    this.populateSelect('wmBatch', this.data.batches, 'name');
+    document.getElementById('workModal').classList.add('active');
+  },
+  editWork(id) {
+    const w = this.data.works.find(x=>x.id===id);
+    if(!w) return;
+    this.editingWorkId = id;
+    document.getElementById('workModalTitle').textContent = '编辑作品';
+    document.getElementById('wmTitle').value = w.title;
+    document.getElementById('wmDesc').value = w.description||'';
+    document.getElementById('wmTools').value = (w.tools||[]).join(', ');
+    document.getElementById('wmDate').value = w.date;
+    document.getElementById('wmType').value = w.type;
+    this.populateSelect('wmAuthor', this.data.authors, 'name', w.authorId);
+    this.populateSelect('wmBatch', this.data.batches, 'name', w.batchId);
+    document.getElementById('workModal').classList.add('active');
+  },
+  saveWork() {
+    const title = document.getElementById('wmTitle').value.trim();
+    if(!title) { this.showToast('请输入作品名称','error'); return; }
+    const authorId = parseInt(document.getElementById('wmAuthor').value);
+    const batchId = parseInt(document.getElementById('wmBatch').value);
+    const type = document.getElementById('wmType').value;
+    const date = document.getElementById('wmDate').value;
+    const desc = document.getElementById('wmDesc').value;
+    const tools = document.getElementById('wmTools').value.split(',').map(t=>t.trim()).filter(Boolean);
+
+    if(this.editingWorkId) {
+      const w = this.data.works.find(x=>x.id===this.editingWorkId);
+      Object.assign(w, {title,authorId,batchId,type,date,description:desc,tools});
+      this.showToast('作品已更新','success');
+    } else {
+      const newId = Math.max(...this.data.works.map(w=>w.id),0)+1;
+      this.data.works.unshift({id:newId,title,authorId,batchId,type,date,description:desc,tools,featured:false,svg:SVGArt.generate(newId,type)});
+      this.showToast('作品已添加','success');
+    }
+    this.closeModal('workModal');
+    this.filterWorks(); this.renderWorksTable(); this.renderDashboard(); this.updateStats();
+  },
+  deleteWork(id) {
+    if(!confirm('确定删除该作品？此操作不可恢复。')) return;
+    this.data.works = this.data.works.filter(w=>w.id!==id);
+    this.showToast('作品已删除','success');
+    this.filterWorks(); this.renderWorksTable(); this.renderDashboard(); this.updateStats();
+  },
+
+  /* -------- CRUD Batches -------- */
+  openBatchModal() {
+    this.editingBatchId = null;
+    document.getElementById('batchModalTitle').textContent = '新建班期';
+    document.getElementById('bmName').value = '';
+    document.getElementById('bmStart').value = '';
+    document.getElementById('bmEnd').value = '';
+    document.getElementById('bmDesc').value = '';
+    document.getElementById('batchModal').classList.add('active');
+  },
+  editBatch(id) {
+    const b = this.data.batches.find(x=>x.id===id); if(!b) return;
+    this.editingBatchId = id;
+    document.getElementById('batchModalTitle').textContent = '编辑班期';
+    document.getElementById('bmName').value = b.name;
+    document.getElementById('bmStart').value = b.start;
+    document.getElementById('bmEnd').value = b.end;
+    document.getElementById('bmDesc').value = b.desc||'';
+    document.getElementById('batchModal').classList.add('active');
+  },
+  saveBatch() {
+    const name = document.getElementById('bmName').value.trim();
+    if(!name) { this.showToast('请输入班期名称','error'); return; }
+    const start = document.getElementById('bmStart').value;
+    const end = document.getElementById('bmEnd').value;
+    const desc = document.getElementById('bmDesc').value;
+    if(this.editingBatchId) {
+      const b = this.data.batches.find(x=>x.id===this.editingBatchId);
+      Object.assign(b,{name,start,end,desc});
+    } else {
+      this.data.batches.push({id:Date.now(),name,start,end,desc});
+    }
+    this.closeModal('batchModal');
+    this.renderBatchesTable(); this.renderFilters(); this.showToast('班期已保存','success');
+  },
+  deleteBatch(id) {
+    if(!confirm('删除班期将同时解除关联，确定继续？')) return;
+    this.data.batches = this.data.batches.filter(b=>b.id!==id);
+    this.data.works.forEach(w=>{ if(w.batchId===id) w.batchId=null; });
+    this.data.authors.forEach(a=>{ if(a.batchId===id) a.batchId=null; });
+    this.showToast('班期已删除','success');
+    this.renderBatchesTable(); this.renderFilters(); this.renderWorksTable();
+  },
+
+  /* -------- CRUD Authors -------- */
+  openAuthorModal() {
+    this.editingAuthorId = null;
+    document.getElementById('authorModalTitle').textContent = '添加学员';
+    document.getElementById('amName').value = '';
+    this.populateSelect('amBatch', this.data.batches, 'name');
+    document.getElementById('authorModal').classList.add('active');
+  },
+  editAuthor(id) {
+    const a = this.data.authors.find(x=>x.id===id); if(!a) return;
+    this.editingAuthorId = id;
+    document.getElementById('authorModalTitle').textContent = '编辑学员';
+    document.getElementById('amName').value = a.name;
+    this.populateSelect('amBatch', this.data.batches, 'name', a.batchId);
+    document.getElementById('authorModal').classList.add('active');
+  },
+  saveAuthor() {
+    const name = document.getElementById('amName').value.trim();
+    if(!name) { this.showToast('请输入姓名','error'); return; }
+    const batchId = parseInt(document.getElementById('amBatch').value)||null;
+    if(this.editingAuthorId) {
+      const a = this.data.authors.find(x=>x.id===this.editingAuthorId);
+      a.name=name; a.batchId=batchId;
+    } else {
+      this.data.authors.push({id:Date.now(),name,batchId});
+    }
+    this.closeModal('authorModal');
+    this.renderAuthorsTable(); this.renderWorksTable(); this.showToast('学员已保存','success');
+  },
+  deleteAuthor(id) {
+    if(!confirm('确定删除该学员？')) return;
+    this.data.authors = this.data.authors.filter(a=>a.id!==id);
+    this.data.works.forEach(w=>{ if(w.authorId===id) w.authorId=null; });
+    this.showToast('学员已删除','success');
+    this.renderAuthorsTable(); this.renderWorksTable();
+  },
+
+  /* -------- Utilities -------- */
+  populateSelect(id, items, labelField, selectedId=null) {
+    const sel = document.getElementById(id);
+    sel.innerHTML = items.map(it=>`<option value="${it.id}" ${it.id===selectedId?'selected':''}>${it[labelField]}</option>`).join('');
+  },
+  closeModal(id) { document.getElementById(id).classList.remove('active'); },
+  saveSettings() { this.showToast('设置已保存','success'); },
+  showToast(msg, type='success') {
+    const container = document.getElementById('toastContainer');
+    const toast = document.createElement('div');
+    toast.className = `toast ${type}`;
+    toast.innerHTML = `<span>${type==='success'?'✓':'✕'}</span><span>${msg}</span>`;
+    container.appendChild(toast);
+    setTimeout(()=>toast.remove(),3000);
+  }
+};
+
+// Initialize
+app.init();
+</script>
+</body>
+</html>
