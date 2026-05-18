@@ -43,9 +43,8 @@ export default function Navbar() {
     <nav
       className="fixed top-0 left-0 right-0 z-[100]"
       style={{
-        background: 'var(--bg-primary)',
+        background: 'color-mix(in srgb, var(--bg-primary) 92%, transparent)',
         borderBottom: '1px solid var(--border)',
-        backdropFilter: 'blur(20px)',
       }}
     >
       <div className="max-w-[1400px] mx-auto px-6 h-16 flex items-center justify-between">

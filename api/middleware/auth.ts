@@ -1,19 +1,24 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
 
-const JWT_SECRET = process.env.JWT_SECRET || 'aigc-gallery-secret-key-2026';
+const JWT_SECRET = process.env.JWT_SECRET;
+
+if (!JWT_SECRET) {
+  console.warn('[WARN] JWT_SECRET environment variable is not set. Using a random secret for this session. This is insecure for production!');
+}
+const effectiveSecret = JWT_SECRET || crypto.randomUUID();
 
 export interface AuthRequest extends Request {
   admin?: { id: number; username: string };
 }
 
 export function generateToken(admin: { id: number; username: string }): string {
-  return jwt.sign(admin, JWT_SECRET, { expiresIn: '7d' });
+  return jwt.sign(admin, effectiveSecret, { expiresIn: '7d' });
 }
 
 export function verifyToken(token: string): { id: number; username: string } | null {
   try {
-    return jwt.verify(token, JWT_SECRET) as { id: number; username: string };
+    return jwt.verify(token, effectiveSecret) as { id: number; username: string };
   } catch {
     return null;
   }

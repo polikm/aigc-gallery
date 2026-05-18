@@ -11,9 +11,10 @@ export interface Author {
 
 export function getAllAuthors(batchId?: string, search?: string): Author[] {
   let sql = `
-    SELECT a.*, b.name as batchName
+    SELECT a.*, b.name as batchName, COALESCE(wc.cnt, 0) as workCount
     FROM authors a
     LEFT JOIN batches b ON a.batchId = b.id
+    LEFT JOIN (SELECT authorId, COUNT(*) as cnt FROM works GROUP BY authorId) wc ON a.id = wc.authorId
     WHERE 1=1
   `;
   const params: (string | number)[] = [];
@@ -30,14 +31,7 @@ export function getAllAuthors(batchId?: string, search?: string): Author[] {
 
   sql += ' ORDER BY a.createdAt DESC';
 
-  const authors = db.prepare(sql).all(...params) as Author[];
-
-  for (const author of authors) {
-    const count = db.prepare('SELECT COUNT(*) as count FROM works WHERE authorId = ?').get(author.id) as { count: number };
-    author.workCount = count.count;
-  }
-
-  return authors;
+  return db.prepare(sql).all(...params) as Author[];
 }
 
 export function getAuthorById(id: number): Author | undefined {

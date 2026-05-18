@@ -1,4 +1,6 @@
 import db from '../db.js';
+import { createGallery } from './galleryService.js';
+import { generateDefaultCover } from '../utils/galleryCover.js';
 
 export interface Batch {
   id: number;
@@ -6,6 +8,7 @@ export interface Batch {
   startDate: string;
   endDate: string;
   description: string;
+  isVisible: number;
   createdAt: string;
 }
 
@@ -19,10 +22,21 @@ export function getBatchById(id: number): Batch | undefined {
 
 export function createBatch(data: Omit<Batch, 'id' | 'createdAt'>): Batch {
   const result = db.prepare(
-    'INSERT INTO batches (name, startDate, endDate, description) VALUES (?, ?, ?, ?)'
-  ).run(data.name, data.startDate || null, data.endDate || null, data.description || null);
+    'INSERT INTO batches (name, startDate, endDate, description, isVisible) VALUES (?, ?, ?, ?, ?)'
+  ).run(data.name, data.startDate || null, data.endDate || null, data.description || null, data.isVisible ?? 1);
 
-  return getBatchById(result.lastInsertRowid as number)!;
+  const batch = getBatchById(result.lastInsertRowid as number)!;
+
+  // Auto-create a gallery for this batch
+  const coverImage = generateDefaultCover(batch.name);
+  createGallery({
+    name: batch.name,
+    description: `${batch.name} 作品展示`,
+    coverImage,
+    batchId: batch.id,
+  });
+
+  return batch;
 }
 
 export function updateBatch(id: number, data: Partial<Omit<Batch, 'id' | 'createdAt'>>): Batch {
@@ -30,12 +44,13 @@ export function updateBatch(id: number, data: Partial<Omit<Batch, 'id' | 'create
   if (!existing) throw new Error('班期不存在');
 
   db.prepare(
-    'UPDATE batches SET name = ?, startDate = ?, endDate = ?, description = ? WHERE id = ?'
+    'UPDATE batches SET name = ?, startDate = ?, endDate = ?, description = ?, isVisible = ? WHERE id = ?'
   ).run(
     data.name ?? existing.name,
     data.startDate ?? existing.startDate,
     data.endDate ?? existing.endDate,
     data.description ?? existing.description,
+    data.isVisible ?? existing.isVisible,
     id
   );
 

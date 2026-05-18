@@ -50,10 +50,10 @@ export default function Dashboard() {
   }
 
   const statCards = [
-    { label: '作品总数', value: stats.totalWorks, change: '↑ 本期新增 12 件', icon: Image, color: 'var(--success)' },
-    { label: '学员人数', value: stats.totalAuthors, change: '↑ 新增 3 人', icon: Users, color: 'var(--success)' },
-    { label: '班期数量', value: stats.totalBatches, change: '— 持平', icon: Tag, color: 'var(--text-tertiary)' },
-    { label: '总浏览量', value: viewStats?.totalViews ?? 0, change: '累计作品被浏览次数', icon: Eye, color: 'var(--success)' },
+    { label: '作品总数', value: stats.totalWorks, change: '累计收录作品数量', icon: Image, color: 'var(--text-tertiary)' },
+    { label: '学员人数', value: stats.totalAuthors, change: '累计注册学员数量', icon: Users, color: 'var(--text-tertiary)' },
+    { label: '班期数量', value: stats.totalBatches, change: '累计班期数量', icon: Tag, color: 'var(--text-tertiary)' },
+    { label: '总浏览量', value: viewStats?.totalViews ?? 0, change: '累计作品被浏览次数', icon: Eye, color: 'var(--text-tertiary)' },
   ];
 
   const maxDaily = viewStats ? Math.max(...viewStats.dailyViews.map((d) => d.count), 1) : 1;

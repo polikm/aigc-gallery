@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../../utils/api';
-import { Plus, Pencil, Trash2 } from 'lucide-react';
+import { Plus, Pencil, Trash2, Eye, EyeOff } from 'lucide-react';
 
 interface Batch {
   id: number;
@@ -8,13 +8,14 @@ interface Batch {
   startDate: string;
   endDate: string;
   description: string;
+  isVisible: number;
 }
 
 export default function Batches() {
   const [batches, setBatches] = useState<Batch[]>([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [form, setForm] = useState({ name: '', startDate: '', endDate: '', description: '' });
+  const [form, setForm] = useState({ name: '', startDate: '', endDate: '', description: '', isVisible: 1 });
 
   useEffect(() => {
     fetchBatches();
@@ -32,10 +33,11 @@ export default function Batches() {
         startDate: batch.startDate || '',
         endDate: batch.endDate || '',
         description: batch.description || '',
+        isVisible: batch.isVisible ?? 1,
       });
     } else {
       setEditingId(null);
-      setForm({ name: '', startDate: '', endDate: '', description: '' });
+      setForm({ name: '', startDate: '', endDate: '', description: '', isVisible: 1 });
     }
     setModalOpen(true);
   };
@@ -59,6 +61,15 @@ export default function Batches() {
   const deleteBatch = async (id: number) => {
     if (!confirm('确定删除该班期？')) return;
     await apiFetch(`/batches/${id}`, { method: 'DELETE' });
+    fetchBatches();
+  };
+
+  const toggleVisibility = async (batch: Batch) => {
+    const newValue = batch.isVisible ? 0 : 1;
+    await apiFetch(`/batches/${batch.id}`, {
+      method: 'PUT',
+      body: JSON.stringify({ isVisible: newValue }),
+    });
     fetchBatches();
   };
 
@@ -90,9 +101,10 @@ export default function Batches() {
           <thead>
             <tr style={{ background: 'var(--bg-primary)' }}>
               <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, minWidth: '160px' }}>班期名称</th>
-              <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '110px' }}>开始日期</th>
-              <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '110px' }}>结束日期</th>
+              <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '130px' }}>开始日期</th>
+              <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '130px' }}>结束日期</th>
               <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, minWidth: '200px' }}>描述</th>
+              <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '80px' }}>展示</th>
               <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '160px' }}>操作</th>
             </tr>
           </thead>
@@ -109,6 +121,22 @@ export default function Batches() {
                 <td className="px-5 py-3.5 text-sm" style={{ color: 'var(--text-secondary)' }}>{batch.startDate || '-'}</td>
                 <td className="px-5 py-3.5 text-sm" style={{ color: 'var(--text-secondary)' }}>{batch.endDate || '-'}</td>
                 <td className="px-5 py-3.5 text-sm" style={{ color: 'var(--text-secondary)' }}>{batch.description || '-'}</td>
+                <td className="px-5 py-3.5">
+                  <button
+                    onClick={() => toggleVisibility(batch)}
+                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-all cursor-pointer"
+                    style={{
+                      background: batch.isVisible ? 'var(--accent-light)' : 'var(--bg-secondary)',
+                      color: batch.isVisible ? 'var(--accent)' : 'var(--text-tertiary)',
+                      border: '1px solid var(--border)',
+                      whiteSpace: 'nowrap',
+                    }}
+                    title={batch.isVisible ? '点击隐藏' : '点击展示'}
+                  >
+                    {batch.isVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                    {batch.isVisible ? '展示' : '隐藏'}
+                  </button>
+                </td>
                 <td className="px-5 py-3.5">
                   <div className="flex gap-1.5" style={{ flexWrap: 'nowrap', flexShrink: 0 }}>
                     <button
@@ -169,6 +197,18 @@ export default function Batches() {
               <div>
                 <label className="block text-xs font-medium mb-1.5" style={{ color: 'var(--text-secondary)' }}>班期描述</label>
                 <textarea value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} rows={3} className="w-full px-3.5 py-2.5 rounded-md text-sm outline-none resize-none" style={{ border: '1px solid var(--border)', background: 'var(--bg-primary)', color: 'var(--text-primary)' }} />
+              </div>
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="isVisible"
+                  checked={!!form.isVisible}
+                  onChange={(e) => setForm({ ...form, isVisible: e.target.checked ? 1 : 0 })}
+                  className="cursor-pointer"
+                />
+                <label htmlFor="isVisible" className="text-sm cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
+                  在主题展厅展示该班期
+                </label>
               </div>
             </div>
             <div className="flex justify-end gap-2.5 px-6 py-4" style={{ borderTop: '1px solid var(--border)' }}>

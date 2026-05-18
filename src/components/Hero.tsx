@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { apiFetch } from '../utils/api';
+import { useFadeInUp, StatItem } from '@/hooks/useAnimations';
 
 interface Stats {
   totalWorks: number;
@@ -10,6 +11,7 @@ interface Stats {
 
 export default function Hero() {
   const [stats, setStats] = useState<Stats>({ totalWorks: 0, totalAuthors: 0, totalBatches: 0, totalViews: 0 });
+  const [animated, setAnimated] = useState(false);
 
   useEffect(() => {
     Promise.all([
@@ -20,6 +22,7 @@ export default function Hero() {
         ...statsData,
         totalViews: viewsData.totalViews || 0,
       });
+      setTimeout(() => setAnimated(true), 100);
     });
   }, []);
 
@@ -29,6 +32,10 @@ export default function Hero() {
     { num: stats.totalBatches, label: '班期' },
     { num: stats.totalViews, label: '总浏览量' },
   ];
+
+  const titleStyle = useFadeInUp(0, animated);
+  const descStyle = useFadeInUp(150, animated);
+  const statsStyle = useFadeInUp(300, animated);
 
   return (
     <section
@@ -43,32 +50,20 @@ export default function Hero() {
             fontSize: 'clamp(2rem, 5vw, 3.5rem)',
             letterSpacing: '-0.03em',
             color: 'var(--text-primary)',
+            ...titleStyle,
           }}
         >
           数字创作的成长印记
         </h1>
         <p
           className="text-lg font-light mx-auto mb-8 max-w-[600px]"
-          style={{ color: 'var(--text-secondary)' }}
+          style={{ color: 'var(--text-secondary)', ...descStyle }}
         >
           记录每一位学员与AI协作的创作旅程，从第一张生成图到完整视频作品，见证想象力的数字化蜕变。
         </p>
-        <div className="flex justify-center gap-12 mt-10">
+        <div className="flex justify-center gap-12 mt-10" style={statsStyle}>
           {statItems.map((item) => (
-            <div key={item.label} className="text-center">
-              <div
-                className="text-3xl font-semibold leading-none"
-                style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent)' }}
-              >
-                {item.num}
-              </div>
-              <div
-                className="text-xs mt-1 uppercase tracking-widest"
-                style={{ color: 'var(--text-tertiary)' }}
-              >
-                {item.label}
-              </div>
-            </div>
+            <StatItem key={item.label} num={item.num} label={item.label} animated={animated} />
           ))}
         </div>
       </div>

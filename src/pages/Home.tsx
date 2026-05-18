@@ -1,36 +1,12 @@
 import { useEffect, useState, useCallback } from 'react';
 import { apiFetch } from '../utils/api';
+import { getVisitorId } from '../utils/visitor';
 import Hero from '../components/Hero';
 import SiteFooter from '../components/SiteFooter';
 import FilterBar from '../components/FilterBar';
 import WorkCard from '../components/WorkCard';
 import Lightbox from '../components/Lightbox';
-
-function getVisitorId(): string {
-  let id = localStorage.getItem('visitorId');
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem('visitorId', id);
-  }
-  return id;
-}
-
-interface Work {
-  id: number;
-  title: string;
-  authorName?: string;
-  batchName?: string;
-  type: string;
-  date: string;
-  description: string;
-  tools: string;
-  filePath?: string;
-  thumbnailPath?: string;
-  likes: number;
-  favorites: number;
-  liked: boolean;
-  favorited: boolean;
-}
+import type { Work } from '../types';
 
 interface Batch {
   id: number;
@@ -101,7 +77,7 @@ export default function Home() {
       <section className="py-10 pb-20">
         <div className="max-w-[1400px] mx-auto px-6">
           {filteredWorks.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="works-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredWorks.map((work, idx) => (
                 <WorkCard
                   key={work.id}

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { X, ChevronLeft, ChevronRight, Heart, Bookmark, Share2, Download, Eye } from 'lucide-react';
 import { apiFetch } from '../utils/api';
+import FrameWrapper from './FrameWrapper';
+import type { FrameStyle } from './FrameWrapper';
 
 interface Work {
   id: number;
@@ -25,6 +27,14 @@ interface LightboxProps {
   onNext?: () => void;
 }
 
+interface FrameConfig {
+  enabled: number;
+  style: FrameStyle;
+  width: number;
+  matEnabled: number;
+  matWidth: number;
+}
+
 export default function Lightbox({ work, onClose, onPrev, onNext }: LightboxProps) {
   const [liked, setLiked] = useState(false);
   const [favorited, setFavorited] = useState(false);
@@ -32,10 +42,18 @@ export default function Lightbox({ work, onClose, onPrev, onNext }: LightboxProp
   const [favoriteCount, setFavoriteCount] = useState(work.favorites || 0);
   const [viewCount, setViewCount] = useState(work.views || 0);
   const [posterModalOpen, setPosterModalOpen] = useState(false);
+  const [frameConfig, setFrameConfig] = useState<FrameConfig | null>(null);
 
   const visitorId = localStorage.getItem('visitorId') || '';
 
   useEffect(() => {
+    // Load frame config
+    apiFetch('/frame/config').then((data) => {
+      setFrameConfig(data);
+    }).catch(() => {
+      // Frame config not available, ignore
+    });
+
     if (visitorId) {
       apiFetch(`/works/${work.id}/likes?visitorId=${visitorId}`).then((data) => {
         setLiked(data.liked);
@@ -109,7 +127,7 @@ export default function Lightbox({ work, onClose, onPrev, onNext }: LightboxProp
     <>
       <div
         className="fixed inset-0 z-[200] flex items-center justify-center p-3 md:p-6"
-        style={{ background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(12px)' }}
+        style={{ background: 'rgba(0,0,0,0.92)' }}
         onClick={onClose}
       >
         {/* Navigation buttons - desktop only */}
@@ -163,24 +181,40 @@ export default function Lightbox({ work, onClose, onPrev, onNext }: LightboxProp
               />
             ) : work.filePath ? (
               <div className="w-full h-full flex items-center justify-center p-4 md:p-6">
-                <div
-                  className="relative flex items-center justify-center overflow-hidden"
-                  style={{
-                    aspectRatio: '4/3',
-                    maxHeight: '85vh',
-                    width: '100%',
-                    maxWidth: '100%',
-                    background: '#141414',
-                    borderRadius: 'var(--radius-sm)',
-                  }}
-                >
-                  <img
-                    src={work.filePath}
-                    alt={work.title}
-                    className="max-w-full max-h-full object-contain"
-                    style={{ position: 'relative', zIndex: 1 }}
-                  />
-                </div>
+                {frameConfig && frameConfig.enabled && !isVideo ? (
+                  <FrameWrapper
+                    style={frameConfig.style}
+                    width={frameConfig.width}
+                    matEnabled={!!frameConfig.matEnabled}
+                    matWidth={frameConfig.matWidth}
+                  >
+                    <img
+                      src={work.filePath}
+                      alt={work.title}
+                      className="max-w-full max-h-[70vh] object-contain block"
+                      style={{ position: 'relative', zIndex: 1 }}
+                    />
+                  </FrameWrapper>
+                ) : (
+                  <div
+                    className="relative flex items-center justify-center overflow-hidden"
+                    style={{
+                      aspectRatio: '4/3',
+                      maxHeight: '85vh',
+                      width: '100%',
+                      maxWidth: '100%',
+                      background: '#141414',
+                      borderRadius: 'var(--radius-sm)',
+                    }}
+                  >
+                    <img
+                      src={work.filePath}
+                      alt={work.title}
+                      className="max-w-full max-h-full object-contain"
+                      style={{ position: 'relative', zIndex: 1 }}
+                    />
+                  </div>
+                )}
               </div>
             ) : (
               <div className="w-full h-48 md:h-full flex items-center justify-center" style={{ color: 'var(--text-tertiary)' }}>
@@ -268,7 +302,7 @@ export default function Lightbox({ work, onClose, onPrev, onNext }: LightboxProp
       {posterModalOpen && (
         <div
           className="fixed inset-0 z-[250] flex items-center justify-center p-4"
-          style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(8px)' }}
+          style={{ background: 'rgba(0,0,0,0.9)' }}
           onClick={() => setPosterModalOpen(false)}
         >
           <div

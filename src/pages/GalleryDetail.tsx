@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
+import { getVisitorId } from '../utils/visitor';
 import WorkCard from '../components/WorkCard';
 import Lightbox from '../components/Lightbox';
 import SiteFooter from '../components/SiteFooter';
@@ -14,43 +15,7 @@ import {
   X,
   Eye,
 } from 'lucide-react';
-
-interface Work {
-  id: number;
-  title: string;
-  authorName?: string;
-  batchName?: string;
-  type: string;
-  date: string;
-  description: string;
-  tools: string;
-  filePath?: string;
-  thumbnailPath?: string;
-  likes?: number;
-  favorites?: number;
-  views?: number;
-  liked?: boolean;
-  favorited?: boolean;
-}
-
-interface Gallery {
-  id: number;
-  name: string;
-  description: string;
-  coverImage: string;
-  posterImage: string;
-  createdAt: string;
-  works: Work[];
-}
-
-function getVisitorId(): string {
-  let id = localStorage.getItem('visitorId');
-  if (!id) {
-    id = crypto.randomUUID();
-    localStorage.setItem('visitorId', id);
-  }
-  return id;
-}
+import type { Work, Gallery } from '../types';
 
 export default function GalleryDetail() {
   const { id } = useParams<{ id: string }>();
@@ -145,6 +110,8 @@ export default function GalleryDetail() {
             <img
               src={gallery.coverImage}
               alt={gallery.name}
+              loading="lazy"
+              decoding="async"
               className="w-full h-full object-cover"
               style={{ filter: 'brightness(0.6)' }}
             />
@@ -257,7 +224,7 @@ export default function GalleryDetail() {
       <section className="pb-20">
         <div className="max-w-[1400px] mx-auto px-6">
           {filteredWorks.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <div className="works-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
               {filteredWorks.map((work, idx) => (
                 <WorkCard
                   key={work.id}
@@ -294,7 +261,7 @@ export default function GalleryDetail() {
       {posterModalOpen && (
         <div
           className="fixed inset-0 z-[250] flex items-center justify-center p-4"
-          style={{ background: 'rgba(0,0,0,0.8)', backdropFilter: 'blur(8px)' }}
+          style={{ background: 'rgba(0,0,0,0.9)' }}
           onClick={() => setPosterModalOpen(false)}
         >
           <div

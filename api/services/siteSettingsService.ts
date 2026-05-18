@@ -1,4 +1,4 @@
-import { db } from '../db.js';
+import db from '../db.js';
 
 export function getSetting(key: string): string | undefined {
   const row = db.prepare('SELECT value FROM site_settings WHERE key = ?').get(key) as { value: string } | undefined;

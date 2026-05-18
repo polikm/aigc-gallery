@@ -543,10 +543,10 @@ export default function Works() {
               )}
               <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '72px' }}>缩略图</th>
               <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, minWidth: '160px' }}>作品名称</th>
-              <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '100px' }}>作者</th>
+              <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '120px' }}>作者</th>
               <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '120px' }}>班期</th>
-              <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '72px' }}>类型</th>
-              <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '100px' }}>日期</th>
+              <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '90px' }}>类型</th>
+              <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '120px' }}>日期</th>
               <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '80px' }}>浏览</th>
               <th className="text-left px-4 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '160px' }}>操作</th>
             </tr>

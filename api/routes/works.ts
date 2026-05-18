@@ -19,7 +19,7 @@ import {
   saveWatermarkConfig,
   applyWatermarkToWork,
 } from '../services/watermarkService.js';
-import { recordView, getWorkViews } from '../services/viewService.js';
+import { recordView, getWorkViews, getWorksViewStats } from '../services/viewService.js';
 import { getAllSettings } from '../services/siteSettingsService.js';
 import path from 'path';
 import fs from 'fs';
@@ -44,12 +44,13 @@ router.get('/', (req, res) => {
 
   const workIds = result.works.map((w) => w.id);
   const likeStats = getWorksLikeStats(workIds);
+  const viewStats = getWorksViewStats(workIds);
 
   const worksWithStats = result.works.map((w) => ({
     ...w,
     likes: likeStats[w.id]?.likes || 0,
     favorites: likeStats[w.id]?.favorites || 0,
-    views: getWorkViews(w.id),
+    views: viewStats[w.id] || 0,
   }));
 
   res.json({ works: worksWithStats, total: result.total });
@@ -191,8 +192,9 @@ router.get('/:id/poster', async (req, res) => {
     const pad = 30;
     const cardPad = 60;
 
+    const frontendUrl = process.env.FRONTEND_URL || `${req.protocol}://${req.get('host')?.split(':')[0] || 'localhost'}:3456`;
     const qrDataUrl = await QRCode.toDataURL(
-      `${req.protocol}://${req.get('host')?.split(':')[0] || 'localhost'}:3456/?work=${work.id}`,
+      `${frontendUrl}/?work=${work.id}`,
       { width: qrSize, margin: 1 }
     );
 

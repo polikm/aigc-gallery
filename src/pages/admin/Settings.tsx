@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import { apiFetch, apiUpload } from '../../utils/api';
-import { ImageIcon, X, Shield, Globe, KeyRound, History, Image } from 'lucide-react';
+import { ImageIcon, X, Shield, Globe, KeyRound, History, Image, Monitor } from 'lucide-react';
+import { FramePreview, type FrameStyle } from '../../components/FrameWrapper';
 
 interface SiteSettings {
   siteTitle?: string;
@@ -23,7 +24,7 @@ interface LoginLog {
 }
 
 export default function Settings() {
-  const [activeTab, setActiveTab] = useState<'site' | 'admin' | 'poster'>('site');
+  const [activeTab, setActiveTab] = useState<'site' | 'admin' | 'poster' | 'display'>('site');
 
   // Site settings
   const [siteTitle, setSiteTitle] = useState('学员AIGC作品档案馆');
@@ -52,6 +53,14 @@ export default function Settings() {
   const [posterShowDate, setPosterShowDate] = useState(true);
   const [posterShowDesc, setPosterShowDesc] = useState(false);
   const [posterShowTools, setPosterShowTools] = useState(false);
+
+  // Frame settings
+  const [frameEnabled, setFrameEnabled] = useState(true);
+  const [frameStyle, setFrameStyle] = useState<FrameStyle>('wood-dark');
+  const [frameWidth, setFrameWidth] = useState(24);
+  const [frameMatEnabled, setFrameMatEnabled] = useState(true);
+  const [frameMatWidth, setFrameMatWidth] = useState(20);
+  const [frameSaving, setFrameSaving] = useState(false);
 
   const logoInputRef = useRef<HTMLInputElement>(null);
 
@@ -86,6 +95,14 @@ export default function Settings() {
 
     apiFetch('/auth/login-logs').then((data) => {
       if (data.logs) setLoginLogs(data.logs);
+    }).catch(() => {});
+
+    apiFetch('/frame/config').then((data) => {
+      setFrameEnabled(!!data.enabled);
+      setFrameStyle(data.style || 'wood-dark');
+      setFrameWidth(data.width || 24);
+      setFrameMatEnabled(!!data.matEnabled);
+      setFrameMatWidth(data.matWidth || 20);
     }).catch(() => {});
   }, []);
 
@@ -191,6 +208,7 @@ export default function Settings() {
         {tabBtn('site', '网站设置', Globe)}
         {tabBtn('admin', '管理员设置', Shield)}
         {tabBtn('poster', '海报设置', Image)}
+        {tabBtn('display', '展示效果', Monitor)}
       </div>
 
       {activeTab === 'site' && (
@@ -461,6 +479,181 @@ export default function Settings() {
           >
             {saving ? '保存中...' : '保存设置'}
           </button>
+        </div>
+      )}
+
+      {activeTab === 'display' && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Frame config */}
+          <div
+            className="p-8 space-y-6"
+            style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)' }}
+          >
+            <div className="flex items-center gap-2 mb-2">
+              <Monitor size={16} style={{ color: 'var(--accent)' }} />
+              <h4 className="text-sm font-bold" style={{ color: 'var(--text-primary)' }}>作品相框设置</h4>
+            </div>
+
+            {/* Enable toggle */}
+            <div className="flex items-center justify-between">
+              <label className="text-sm" style={{ color: 'var(--text-secondary)' }}>启用作品相框</label>
+              <button
+                onClick={() => setFrameEnabled(!frameEnabled)}
+                className="relative w-11 h-6 rounded-full transition-all cursor-pointer"
+                style={{ background: frameEnabled ? 'var(--accent)' : 'var(--border)' }}
+              >
+                <span
+                  className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-all"
+                  style={{ transform: frameEnabled ? 'translateX(20px)' : 'translateX(0)' }}
+                />
+              </button>
+            </div>
+
+            {frameEnabled && (
+              <>
+                {/* Style selection */}
+                <div>
+                  <label className="block text-xs font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>相框风格</label>
+                  <div className="grid grid-cols-2 gap-3">
+                    {([
+                      { key: 'wood-dark', label: '实木深色' },
+                      { key: 'wood-light', label: '实木浅色' },
+                      { key: 'white', label: '纯白简约' },
+                      { key: 'black-modern', label: '黑色现代' },
+                    ] as { key: FrameStyle; label: string }[]).map((s) => (
+                      <button
+                        key={s.key}
+                        onClick={() => setFrameStyle(s.key)}
+                        className="flex flex-col items-center gap-2 p-3 rounded-md transition-all cursor-pointer"
+                        style={{
+                          border: frameStyle === s.key ? '2px solid var(--accent)' : '1px solid var(--border)',
+                          background: frameStyle === s.key ? 'var(--accent-light)' : 'var(--bg-primary)',
+                        }}
+                      >
+                        <FramePreview
+                          style={s.key}
+                          width={16}
+                          matEnabled={true}
+                          matWidth={12}
+                          size={80}
+                        />
+                        <span className="text-xs" style={{ color: 'var(--text-secondary)' }}>{s.label}</span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Frame width */}
+                <div>
+                  <div className="flex items-center justify-between mb-1.5">
+                    <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>相框宽度</label>
+                    <span className="text-xs" style={{ color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>{frameWidth}px</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={12}
+                    max={48}
+                    value={frameWidth}
+                    onChange={(e) => setFrameWidth(parseInt(e.target.value))}
+                    className="w-full"
+                    style={{ accentColor: 'var(--accent)' }}
+                  />
+                </div>
+
+                {/* Mat toggle */}
+                <div className="flex items-center justify-between">
+                  <label className="text-sm" style={{ color: 'var(--text-secondary)' }}>启用卡纸留白</label>
+                  <button
+                    onClick={() => setFrameMatEnabled(!frameMatEnabled)}
+                    className="relative w-11 h-6 rounded-full transition-all cursor-pointer"
+                    style={{ background: frameMatEnabled ? 'var(--accent)' : 'var(--border)' }}
+                  >
+                    <span
+                      className="absolute top-0.5 left-0.5 w-5 h-5 rounded-full bg-white transition-all"
+                      style={{ transform: frameMatEnabled ? 'translateX(20px)' : 'translateX(0)' }}
+                    />
+                  </button>
+                </div>
+
+                {/* Mat width */}
+                {frameMatEnabled && (
+                  <div>
+                    <div className="flex items-center justify-between mb-1.5">
+                      <label className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>卡纸宽度</label>
+                      <span className="text-xs" style={{ color: 'var(--text-tertiary)', fontFamily: 'var(--font-mono)' }}>{frameMatWidth}px</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={10}
+                      max={40}
+                      value={frameMatWidth}
+                      onChange={(e) => setFrameMatWidth(parseInt(e.target.value))}
+                      className="w-full"
+                      style={{ accentColor: 'var(--accent)' }}
+                    />
+                  </div>
+                )}
+              </>
+            )}
+
+            <button
+              onClick={async () => {
+                setFrameSaving(true);
+                try {
+                  await apiFetch('/frame/config', {
+                    method: 'POST',
+                    body: JSON.stringify({
+                      enabled: frameEnabled ? 1 : 0,
+                      style: frameStyle,
+                      width: frameWidth,
+                      matEnabled: frameMatEnabled ? 1 : 0,
+                      matWidth: frameMatWidth,
+                    }),
+                  });
+                  alert('展示效果设置已保存');
+                } catch (e) {
+                  alert((e as Error).message);
+                } finally {
+                  setFrameSaving(false);
+                }
+              }}
+              disabled={frameSaving}
+              className="px-6 py-2.5 rounded-md text-sm font-medium text-white transition-all cursor-pointer"
+              style={{ background: 'var(--accent)' }}
+              onMouseEnter={(e) => { (e.target as HTMLElement).style.background = 'var(--accent-hover)'; }}
+              onMouseLeave={(e) => { (e.target as HTMLElement).style.background = 'var(--accent)'; }}
+            >
+              {frameSaving ? '保存中...' : '保存设置'}
+            </button>
+          </div>
+
+          {/* Live preview */}
+          <div
+            className="p-8 flex flex-col items-center justify-center"
+            style={{ background: 'var(--bg-secondary)', border: '1px solid var(--border)', borderRadius: 'var(--radius-md)', minHeight: '400px' }}
+          >
+            <h4 className="text-sm font-bold mb-6" style={{ color: 'var(--text-primary)' }}>实时预览</h4>
+            {frameEnabled ? (
+              <div className="flex flex-col items-center gap-4">
+                <FramePreview
+                  style={frameStyle}
+                  width={frameWidth}
+                  matEnabled={frameMatEnabled}
+                  matWidth={frameMatWidth}
+                  size={200}
+                />
+                <p className="text-xs text-center" style={{ color: 'var(--text-tertiary)' }}>
+                  作品弹窗中将显示此相框效果
+                </p>
+              </div>
+            ) : (
+              <div className="text-center">
+                <div className="text-4xl mb-3 opacity-30">🖼️</div>
+                <p className="text-sm" style={{ color: 'var(--text-tertiary)' }}>相框效果已关闭</p>
+                <p className="text-xs mt-1" style={{ color: 'var(--text-tertiary)' }}>作品弹窗将直接显示原图</p>
+              </div>
+            )}
+          </div>
         </div>
       )}
     </div>

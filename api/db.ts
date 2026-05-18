@@ -17,6 +17,8 @@ db.pragma('journal_mode = WAL');
 
 export { db };
 
+import { generateDefaultCover } from './utils/galleryCover.js';
+
 export function initDatabase() {
   db.exec(`
     CREATE TABLE IF NOT EXISTS batches (
@@ -111,6 +113,7 @@ export function initDatabase() {
       description TEXT,
       coverImage TEXT,
       posterImage TEXT,
+      batchId INTEGER DEFAULT NULL,
       createdAt TEXT DEFAULT (datetime('now', 'localtime'))
     );
 
@@ -128,6 +131,16 @@ export function initDatabase() {
       ip TEXT,
       success INTEGER DEFAULT 1,
       loginAt TEXT DEFAULT (datetime('now', 'localtime'))
+    );
+
+    CREATE TABLE IF NOT EXISTS frame_config (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      enabled INTEGER DEFAULT 1,
+      style TEXT DEFAULT 'wood-dark',
+      width INTEGER DEFAULT 24,
+      matEnabled INTEGER DEFAULT 1,
+      matWidth INTEGER DEFAULT 20,
+      updatedAt TEXT DEFAULT (datetime('now', 'localtime'))
     );
   `);
 
@@ -162,6 +175,33 @@ export function initDatabase() {
     for (const a of authors) {
       authorStmt.run(a[0], a[1]);
     }
+  }
+
+  // Migration: add isVisible to batches if not exists
+  try {
+    db.prepare("SELECT isVisible FROM batches LIMIT 1").get();
+  } catch {
+    db.prepare("ALTER TABLE batches ADD COLUMN isVisible INTEGER DEFAULT 1").run();
+  }
+
+  // Migration: add batchId to galleries if not exists
+  try {
+    db.prepare("SELECT batchId FROM galleries LIMIT 1").get();
+  } catch {
+    db.prepare("ALTER TABLE galleries ADD COLUMN batchId INTEGER DEFAULT NULL").run();
+  }
+
+  // Auto-create galleries for existing batches that don't have one
+  const batchesWithoutGallery = db.prepare(`
+    SELECT b.id, b.name FROM batches b
+    WHERE NOT EXISTS (SELECT 1 FROM galleries g WHERE g.batchId = b.id)
+  `).all() as Array<{ id: number; name: string }>;
+
+  for (const batch of batchesWithoutGallery) {
+    const coverImage = generateDefaultCover(batch.name);
+    db.prepare(
+      'INSERT INTO galleries (name, description, coverImage, batchId) VALUES (?, ?, ?, ?)'
+    ).run(batch.name, `${batch.name} 作品展示`, coverImage, batch.id);
   }
 }
 

@@ -64,28 +64,14 @@ export default function WorkCard({ work, index, onClick, visitorId, onLikeChange
 
   return (
     <div
-      className="animate-fade-up cursor-pointer overflow-hidden group"
+      className="work-card cursor-pointer overflow-hidden group"
       style={{
         background: 'var(--card-bg)',
         borderRadius: 'var(--radius-md)',
         border: '1px solid var(--border)',
         boxShadow: 'var(--card-shadow)',
-        transition: 'var(--transition)',
-        animationDelay: `${index * 0.05}s`,
       }}
       onClick={onClick}
-      onMouseEnter={(e) => {
-        const el = e.currentTarget;
-        el.style.transform = 'translateY(-4px)';
-        el.style.boxShadow = 'var(--card-shadow-hover)';
-        el.style.borderColor = 'var(--accent)';
-      }}
-      onMouseLeave={(e) => {
-        const el = e.currentTarget;
-        el.style.transform = 'translateY(0)';
-        el.style.boxShadow = 'var(--card-shadow)';
-        el.style.borderColor = 'var(--border)';
-      }}
     >
       <div
         className="relative overflow-hidden"
@@ -95,7 +81,9 @@ export default function WorkCard({ work, index, onClick, visitorId, onLikeChange
           <img
             src={mediaUrl}
             alt={work.title}
-            className="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover block group-hover:scale-105 transition-transform duration-500"
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center" style={{ color: 'var(--text-tertiary)' }}>

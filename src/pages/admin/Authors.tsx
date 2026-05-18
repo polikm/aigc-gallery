@@ -181,7 +181,7 @@ export default function Authors() {
         <table className="w-full border-collapse">
           <thead>
             <tr style={{ background: 'var(--bg-primary)' }}>
-              <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, minWidth: '120px' }}>姓名</th>
+              <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '80px' }}>姓名</th>
               <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '140px' }}>所属班期</th>
               <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '80px' }}>作品数</th>
               <th className="text-left px-5 py-3.5 text-[0.6875rem] uppercase tracking-widest font-semibold" style={{ ...thStyle, width: '160px' }}>操作</th>

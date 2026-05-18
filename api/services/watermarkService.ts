@@ -3,6 +3,15 @@ import sharp from 'sharp';
 import path from 'path';
 import fs from 'fs';
 
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
 export interface WatermarkConfig {
   enabled: boolean;
   text: string;
@@ -44,20 +53,21 @@ export function getWatermarkConfig(): WatermarkConfig {
 export function saveWatermarkConfig(config: Partial<WatermarkConfig>) {
   const existing = db.prepare('SELECT id FROM watermark_config LIMIT 1').get();
   if (existing) {
+    const current = getConfig();
     db.prepare(
       `UPDATE watermark_config SET
         enabled = ?, text = ?, fontSize = ?, color = ?, position = ?,
         opacity = ?, angle = ?, gap = ?, updatedAt = datetime('now', 'localtime')
        WHERE id = 1`
     ).run(
-      config.enabled !== undefined ? (config.enabled ? 1 : 0) : undefined,
-      config.text ?? undefined,
-      config.fontSize ?? undefined,
-      config.color ?? undefined,
-      config.position ?? undefined,
-      config.opacity ?? undefined,
-      config.angle ?? undefined,
-      config.gap ?? undefined
+      config.enabled !== undefined ? (config.enabled ? 1 : 0) : (current.enabled ? 1 : 0),
+      config.text ?? current.text,
+      config.fontSize ?? current.fontSize,
+      config.color ?? current.color,
+      config.position ?? current.position,
+      config.opacity ?? current.opacity,
+      config.angle ?? current.angle,
+      config.gap ?? current.gap
     );
   } else {
     db.prepare(
@@ -120,7 +130,7 @@ function createTiledWatermarkSVG(
 
   for (let y = -stepY; y < svgHeight + stepY; y += stepY) {
     for (let x = -stepX; x < svgWidth + stepX; x += stepX) {
-      texts += `<text x="${x}" y="${y}" font-size="${fontSize}" fill="rgb(${r},${g},${b})" opacity="${opacity}" transform="rotate(${angle}, ${x}, ${y})">${text}</text>`;
+      texts += `<text x="${x}" y="${y}" font-size="${fontSize}" fill="rgb(${r},${g},${b})" opacity="${opacity}" transform="rotate(${angle}, ${x}, ${y})">${escapeXml(text)}</text>`;
     }
   }
 
@@ -167,7 +177,7 @@ function createSingleWatermarkSVG(
     position === 'topRight' || position === 'bottomRight' ? 'end' : 'middle';
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
-    <text x="${x}" y="${y}" font-size="${fontSize}" fill="rgb(${r},${g},${b})" opacity="${opacity}" text-anchor="${anchor}">${text}</text>
+    <text x="${x}" y="${y}" font-size="${fontSize}" fill="rgb(${r},${g},${b})" opacity="${opacity}" text-anchor="${anchor}">${escapeXml(text)}</text>
   </svg>`;
 }
 
@@ -216,8 +226,10 @@ export async function applyWatermarkToWork(workId: number): Promise<string | nul
 
   // Always use the original file (strip -wm suffix if present)
   const ext = path.extname(work.filePath);
-  const basePath = work.filePath.replace(/-wm\${ext}$/, ext);
-  const originalFilePath = basePath;
+  const wmSuffix = `-wm${ext}`;
+  const originalFilePath = work.filePath.endsWith(wmSuffix)
+    ? work.filePath.slice(0, -wmSuffix.length) + ext
+    : work.filePath;
 
   const author = db.prepare('SELECT name FROM authors WHERE id = (SELECT authorId FROM works WHERE id = ?)').get(workId) as
     | { name: string }

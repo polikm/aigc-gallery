@@ -3,16 +3,8 @@ import { Link } from 'react-router-dom';
 import { apiFetch } from '../utils/api';
 import SiteFooter from '../components/SiteFooter';
 import { ArrowRight } from 'lucide-react';
-
-interface Gallery {
-  id: number;
-  name: string;
-  description: string;
-  coverImage: string;
-  posterImage: string;
-  createdAt: string;
-  workCount?: number;
-}
+import { useFadeInUp, StatItem } from '../hooks/useAnimations';
+import type { Gallery } from '../types';
 
 interface GalleryStats {
   totalGalleries: number;
@@ -23,6 +15,7 @@ interface GalleryStats {
 export default function GalleriesList() {
   const [galleries, setGalleries] = useState<Gallery[]>([]);
   const [stats, setStats] = useState<GalleryStats>({ totalGalleries: 0, totalWorks: 0, totalThemes: 0 });
+  const [animated, setAnimated] = useState(false);
 
   useEffect(() => {
     apiFetch('/galleries').then((data) => {
@@ -33,8 +26,19 @@ export default function GalleriesList() {
         totalWorks,
         totalThemes: new Set(data.galleries.map((g: Gallery) => g.name)).size,
       });
+      setTimeout(() => setAnimated(true), 100);
     });
   }, []);
+
+  const titleStyle = useFadeInUp(0, animated);
+  const descStyle = useFadeInUp(150, animated);
+  const statsStyle = useFadeInUp(300, animated);
+
+  const statItems = [
+    { num: stats.totalGalleries, label: '主题展厅' },
+    { num: stats.totalWorks, label: '收录作品' },
+    { num: stats.totalThemes, label: '创意主题' },
+  ];
 
   return (
     <div className="pt-16 min-h-screen" style={{ background: 'var(--bg-primary)' }}>
@@ -51,36 +55,20 @@ export default function GalleriesList() {
               fontSize: 'clamp(2rem, 5vw, 3.5rem)',
               letterSpacing: '-0.03em',
               color: 'var(--text-primary)',
+              ...titleStyle,
             }}
           >
             主题汇聚，灵感绽放
           </h1>
           <p
             className="text-lg font-light mx-auto mb-8 max-w-[600px]"
-            style={{ color: 'var(--text-secondary)' }}
+            style={{ color: 'var(--text-secondary)', ...descStyle }}
           >
             从赛事竞技到班级风采，从创意活动到专题展览，每一个主题展厅都是一段独特的创作故事，等待你来探索与发现。
           </p>
-          <div className="flex justify-center gap-12 mt-10">
-            {[
-              { num: stats.totalGalleries, label: '主题展厅' },
-              { num: stats.totalWorks, label: '收录作品' },
-              { num: stats.totalThemes, label: '创意主题' },
-            ].map((item) => (
-              <div key={item.label} className="text-center">
-                <div
-                  className="text-3xl font-semibold leading-none"
-                  style={{ fontFamily: 'var(--font-mono)', color: 'var(--accent)' }}
-                >
-                  {item.num}
-                </div>
-                <div
-                  className="text-xs mt-1 uppercase tracking-widest"
-                  style={{ color: 'var(--text-tertiary)' }}
-                >
-                  {item.label}
-                </div>
-              </div>
+          <div className="flex justify-center gap-12 mt-10" style={statsStyle}>
+            {statItems.map((item) => (
+              <StatItem key={item.label} num={item.num} label={item.label} animated={animated} />
             ))}
           </div>
         </div>
@@ -95,24 +83,12 @@ export default function GalleriesList() {
                 <Link
                   key={gallery.id}
                   to={`/gallery/${gallery.id}`}
-                  className="group block overflow-hidden no-underline transition-all"
+                  className="work-card group block overflow-hidden no-underline"
                   style={{
                     background: 'var(--card-bg)',
                     borderRadius: 'var(--radius-lg)',
                     border: '1px solid var(--border)',
                     boxShadow: 'var(--card-shadow)',
-                  }}
-                  onMouseEnter={(e) => {
-                    const el = e.currentTarget;
-                    el.style.transform = 'translateY(-6px)';
-                    el.style.boxShadow = 'var(--card-shadow-hover)';
-                    el.style.borderColor = 'var(--accent)';
-                  }}
-                  onMouseLeave={(e) => {
-                    const el = e.currentTarget;
-                    el.style.transform = 'translateY(0)';
-                    el.style.boxShadow = 'var(--card-shadow)';
-                    el.style.borderColor = 'var(--border)';
                   }}
                 >
                   {/* Cover Image */}
@@ -124,6 +100,8 @@ export default function GalleriesList() {
                       <img
                         src={gallery.coverImage}
                         alt={gallery.name}
+                        loading="lazy"
+                        decoding="async"
                         className="w-full h-full object-cover block transition-transform duration-500 group-hover:scale-105"
                       />
                     ) : (
